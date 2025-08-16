@@ -8,11 +8,16 @@ import { ToolsSidebar } from './tools-sidebar';
 import { Button } from '../ui/button';
 import { Download } from 'lucide-react';
 import type { Edits } from './tools-sidebar';
+import {
+  suggestVideoEdits,
+  type VideoEdits,
+} from '@/ai/flows/ai-video-edit-suggestions';
 
 export function EditorWorkspace() {
   const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
   const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null);
+  const [fileType, setFileType] = useState<'image' | 'video' | null>(null);
   const [isLoadingAi, setIsLoadingAi] = useState(false);
   const [aiSuggestions, setAiSuggestions] = useState<string[]>([]);
   const [edits, setEdits] = useState<Edits>({
@@ -24,11 +29,13 @@ export function EditorWorkspace() {
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
 
   const imageRef = useRef<HTMLImageElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const resetState = () => {
     setFile(null);
     setFilePreviewUrl(null);
+    setFileType(null);
     setIsLoadingAi(false);
     setAiSuggestions([]);
     setEdits({
@@ -44,10 +51,13 @@ export function EditorWorkspace() {
     async (uploadedFile: File | null) => {
       if (!uploadedFile) return;
 
-      if (!uploadedFile.type.startsWith('image/')) {
+      const isImage = uploadedFile.type.startsWith('image/');
+      const isVideo = uploadedFile.type.startsWith('video/');
+
+      if (!isImage && !isVideo) {
         toast({
           title: 'Unsupported File Type',
-          description: 'Please upload an image file.',
+          description: 'Please upload an image or video file.',
           variant: 'destructive',
         });
         return;
@@ -57,33 +67,93 @@ export function EditorWorkspace() {
       setFile(uploadedFile);
       const url = URL.createObjectURL(uploadedFile);
       setFilePreviewUrl(url);
+      setFileType(isImage ? 'image' : 'video');
 
-      setIsLoadingAi(true);
-      try {
-        const reader = new FileReader();
-        reader.readAsDataURL(uploadedFile);
-        reader.onloadend = async () => {
-          const base64data = reader.result as string;
-          const { suggestedFilters } = await suggestAiFilters({
-            contentDataUri: base64data,
+      if (isImage) {
+        setIsLoadingAi(true);
+        try {
+          const reader = new FileReader();
+          reader.readAsDataURL(uploadedFile);
+          reader.onloadend = async () => {
+            const base64data = reader.result as string;
+            const { suggestedFilters } = await suggestAiFilters({
+              contentDataUri: base64data,
+            });
+            setAiSuggestions(suggestedFilters);
+          };
+        } catch (error) {
+          console.error('Error getting AI suggestions:', error);
+          toast({
+            title: 'AI Error',
+            description: 'Could not get AI filter suggestions.',
+            variant: 'destructive',
           });
-          setAiSuggestions(suggestedFilters);
-        };
-      } catch (error) {
-        console.error('Error getting AI suggestions:', error);
-        toast({
-          title: 'AI Error',
-          description: 'Could not get AI filter suggestions.',
-          variant: 'destructive',
-        });
-      } finally {
-        setIsLoadingAi(false);
+        } finally {
+          setIsLoadingAi(false);
+        }
+      } else {
+        setAiSuggestions([]); // No filter suggestions for video yet
       }
     },
     [toast]
   );
 
-  const getCssFilterString = (filterName: string | null, currentEdits: Edits) => {
+  const handleAiVideoEdit = async (prompt: string) => {
+    if (!file || !file.type.startsWith('video/')) return;
+    setIsLoadingAi(true);
+    try {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onloadend = async () => {
+        const base64data = reader.result as string;
+        const { edits: suggestedEdits } = await suggestVideoEdits({
+          contentDataUri: base64data,
+          prompt,
+        });
+
+        const newEdits: Partial<Edits> = {};
+        if (suggestedEdits.brightness) {
+          newEdits.brightness = suggestedEdits.brightness;
+        }
+        if (suggestedEdits.contrast) {
+          newEdits.contrast = suggestedEdits.contrast;
+        }
+        if (suggestedEdits.saturate) {
+          newEdits.saturate = suggestedEdits.saturate;
+        }
+
+        setEdits(prev => ({...prev, ...newEdits}));
+
+        if (suggestedEdits.filter) {
+          setActiveFilter(suggestedEdits.filter);
+        }
+
+        if (videoRef.current) {
+          if (suggestedEdits.playbackRate) {
+            videoRef.current.playbackRate = suggestedEdits.playbackRate;
+          }
+        }
+        toast({
+          title: 'AI Edits Applied',
+          description: 'The AI suggestions have been applied to your video.',
+        });
+      };
+    } catch (error) {
+      console.error('Error applying AI video edits:', error);
+      toast({
+        title: 'AI Error',
+        description: 'Could not apply AI video edits.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoadingAi(false);
+    }
+  };
+
+  const getCssFilterString = (
+    filterName: string | null,
+    currentEdits: Edits
+  ) => {
     let filterString = `brightness(${currentEdits.brightness}%) contrast(${currentEdits.contrast}%) saturate(${currentEdits.saturate}%)`;
 
     switch (filterName) {
@@ -107,7 +177,14 @@ export function EditorWorkspace() {
   };
 
   const handleExport = () => {
-    if (!imageRef.current || !canvasRef.current) return;
+    if (fileType === 'video' || !imageRef.current || !canvasRef.current) {
+      toast({
+        title: 'Export Not Available',
+        description: 'Video export is not yet supported.',
+        variant: 'destructive',
+      });
+      return;
+    }
     const image = imageRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
@@ -118,7 +195,7 @@ export function EditorWorkspace() {
     canvas.height = height;
 
     ctx.filter = getCssFilterString(activeFilter, edits);
-    
+
     ctx.save();
     ctx.translate(width / 2, height / 2);
     ctx.rotate((edits.rotation * Math.PI) / 180);
@@ -135,27 +212,41 @@ export function EditorWorkspace() {
     return <UploadZone onFileChange={handleFileChange} />;
   }
 
+  const mediaStyle = {
+    transform: `rotate(${edits.rotation}deg)`,
+    filter: getCssFilterString(activeFilter, edits),
+  };
+
   return (
     <div className="grid lg:grid-cols-3 gap-8 h-full">
       <div className="lg:col-span-2 bg-card p-4 rounded-lg flex flex-col items-center justify-center relative min-h-[300px] lg:min-h-0">
         <div className="absolute top-4 right-4 z-10">
-          <Button onClick={handleExport} disabled={!file}>
+          <Button onClick={handleExport} disabled={!file || fileType === 'video'}>
             <Download className="mr-2 h-4 w-4" />
             Export
           </Button>
         </div>
         <div className="flex-grow flex items-center justify-center w-full h-full overflow-hidden">
-          <img
-            ref={imageRef}
-            src={filePreviewUrl}
-            alt="Preview"
-            className="max-w-full max-h-full object-contain"
-            style={{
-              transform: `rotate(${edits.rotation}deg)`,
-              filter: getCssFilterString(activeFilter, edits),
-            }}
-            crossOrigin="anonymous"
-          />
+          {fileType === 'image' ? (
+            <img
+              ref={imageRef}
+              src={filePreviewUrl}
+              alt="Preview"
+              className="max-w-full max-h-full object-contain"
+              style={mediaStyle}
+              crossOrigin="anonymous"
+            />
+          ) : (
+            <video
+              ref={videoRef}
+              src={filePreviewUrl}
+              className="max-w-full max-h-full object-contain"
+              style={mediaStyle}
+              controls
+              autoPlay
+              loop
+            />
+          )}
         </div>
         <canvas ref={canvasRef} className="hidden" />
       </div>
@@ -167,16 +258,18 @@ export function EditorWorkspace() {
           isLoadingAi={isLoadingAi}
           activeFilter={activeFilter}
           setActiveFilter={setActiveFilter}
+          fileType={fileType}
+          onAiVideoEdit={handleAiVideoEdit}
           onNewFile={() => {
             const fileInput = document.createElement('input');
             fileInput.type = 'file';
-            fileInput.accept = 'image/*';
-            fileInput.onchange = (e) => {
+            fileInput.accept = 'image/*,video/*';
+            fileInput.onchange = e => {
               const target = e.target as HTMLInputElement;
-              if(target.files && target.files.length > 0) {
-                 handleFileChange(target.files[0])
+              if (target.files && target.files.length > 0) {
+                handleFileChange(target.files[0]);
               }
-            }
+            };
             fileInput.click();
           }}
         />

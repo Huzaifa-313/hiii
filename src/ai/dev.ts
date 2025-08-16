@@ -2,3 +2,4 @@ import { config } from 'dotenv';
 config();
 
 import '@/ai/flows/ai-filter-suggestions.ts';
+import '@/ai/flows/ai-video-edit-suggestions.ts';

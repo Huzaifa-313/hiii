@@ -66,14 +66,14 @@ export function UploadZone({ onFileChange }: UploadZoneProps) {
           Upload Your Content
         </h3>
         <p className="text-muted-foreground">
-          Drag and drop an image file here, or click to browse.
+          Drag and drop an image or video file here, or click to browse.
         </p>
         <input
           ref={fileInputRef}
           type="file"
           id="file-upload"
           className="hidden"
-          accept="image/*"
+          accept="image/*,video/*"
           onChange={handleChange}
         />
         <Button onClick={onButtonClick}>Browse Files</Button>
