@@ -22,6 +22,9 @@ import {
   PlayCircle,
   PauseCircle,
   XCircle,
+  Paintbrush,
+  Film,
+  Sparkle,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -30,6 +33,8 @@ import { ScrollArea } from '../ui/scroll-area';
 import { suggestMusic } from '@/ai/flows/ai-music-suggestion';
 import { searchMusic, type MusicTrack } from '@/services/music-library';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { Switch } from '../ui/switch';
 
 export type Edits = {
   brightness: number;
@@ -77,6 +82,13 @@ export function ToolsSidebar({
   
   const [previewAudio, setPreviewAudio] = useState<HTMLAudioElement | null>(null);
   const [playingPreviewId, setPlayingPreviewId] = useState<string | null>(null);
+
+  const handleEnhancementFeature = (featureName: string) => {
+    toast({
+        title: 'Coming Soon!',
+        description: `${featureName} is currently in development.`,
+    });
+  };
 
   useEffect(() => {
     const audio = new Audio();
@@ -154,7 +166,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters'] : ['adjustments', 'ai-video-edit', 'soundtrack'];
+  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['adjustments', 'ai-video-edit', 'soundtrack', 'enhancements'];
 
   return (
     <Card className="h-full flex flex-col">
@@ -321,6 +333,44 @@ export function ToolsSidebar({
               </AccordionItem>
             </>
           )}
+           <AccordionItem value="enhancements">
+              <AccordionTrigger>AI Enhancer</AccordionTrigger>
+              <AccordionContent className="space-y-6 pt-4">
+                <div>
+                  <Label className="mb-2 block">Resolution Upscale</Label>
+                  <RadioGroup defaultValue="none" onValueChange={() => handleEnhancementFeature('Resolution Upscaling')}>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="none" id="res-none" />
+                      <Label htmlFor="res-none">None</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="2k" id="res-2k" />
+                      <Label htmlFor="res-2k">2K</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="4k" id="res-4k" />
+                      <Label htmlFor="res-4k">4K</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="8k" id="res-8k" />
+                      <Label htmlFor="res-8k">8K</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="denoise" className="flex items-center gap-2">
+                    <Film className="h-4 w-4" /> Denoise
+                  </Label>
+                  <Switch id="denoise" onCheckedChange={() => handleEnhancementFeature('Denoise')} />
+                </div>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="color-correction" className="flex items-center gap-2">
+                    <Paintbrush className="h-4 w-4" /> Auto Color Correction
+                  </Label>
+                  <Switch id="color-correction" onCheckedChange={() => handleEnhancementFeature('Auto Color Correction')} />
+                </div>
+              </AccordionContent>
+            </AccordionItem>
         </Accordion>
       </CardContent>
       <CardFooter>
