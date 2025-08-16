@@ -1,5 +1,5 @@
 'use client';
-import { Dispatch, SetStateAction, useState } from 'react';
+import { Dispatch, SetStateAction, useState, useEffect, useCallback } from 'react';
 import {
   Accordion,
   AccordionContent,
@@ -18,9 +18,18 @@ import {
   Sun,
   Droplets,
   FileUp,
+  Music,
+  PlayCircle,
+  PauseCircle,
+  XCircle,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
+import { Input } from '../ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { ScrollArea } from '../ui/scroll-area';
+import { suggestMusic } from '@/ai/flows/ai-music-suggestion';
+import { searchMusic, type MusicTrack } from '@/services/music-library';
+import { useToast } from '@/hooks/use-toast';
 
 export type Edits = {
   brightness: number;
@@ -30,29 +39,112 @@ export type Edits = {
 };
 
 type ToolsSidebarProps = {
+  file: File | null;
   edits: Edits;
   setEdits: Dispatch<SetStateAction<Edits>>;
   aiSuggestions: string[];
   isLoadingAi: boolean;
+  setIsLoadingAi: Dispatch<SetStateAction<boolean>>;
   activeFilter: string | null;
   setActiveFilter: Dispatch<SetStateAction<string | null>>;
   onNewFile: () => void;
   fileType: 'image' | 'video' | null;
   onAiVideoEdit: (prompt: string) => void;
+  onMusicSelect: (track: MusicTrack | null) => void;
+  activeMusicTrack: MusicTrack | null;
 };
 
 export function ToolsSidebar({
+  file,
   edits,
   setEdits,
   aiSuggestions,
   isLoadingAi,
+  setIsLoadingAi,
   activeFilter,
   setActiveFilter,
   onNewFile,
   fileType,
   onAiVideoEdit,
+  onMusicSelect,
+  activeMusicTrack,
 }: ToolsSidebarProps) {
   const [aiPrompt, setAiPrompt] = useState('');
+  const [musicSearch, setMusicSearch] = useState('');
+  const [musicResults, setMusicResults] = useState<MusicTrack[]>([]);
+  const [aiMusicSuggestion, setAiMusicSuggestion] = useState<string | null>(null);
+  const { toast } = useToast();
+  
+  const [previewAudio, setPreviewAudio] = useState<HTMLAudioElement | null>(null);
+  const [playingPreviewId, setPlayingPreviewId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const audio = new Audio();
+    setPreviewAudio(audio);
+
+    const onEnded = () => setPlayingPreviewId(null);
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('pause', onEnded);
+
+    return () => {
+      audio.removeEventListener('ended', onEnded);
+      audio.removeEventListener('pause', onEnded);
+      audio.pause();
+    };
+  }, []);
+
+  const handleMusicSearch = useCallback(() => {
+      setMusicResults(searchMusic(musicSearch));
+  }, [musicSearch]);
+
+  useEffect(() => {
+    handleMusicSearch();
+  }, [handleMusicSearch]);
+
+  const handleAiMusicSuggest = async () => {
+    if (!file || !file.type.startsWith('video/')) return;
+    setIsLoadingAi(true);
+    setAiMusicSuggestion(null);
+    try {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onloadend = async () => {
+        const base64data = reader.result as string;
+        const { mood, genre, suggestion } = await suggestMusic({
+          contentDataUri: base64data,
+        });
+        setAiMusicSuggestion(suggestion);
+        setMusicSearch(`${mood} ${genre}`);
+        setMusicResults(searchMusic(`${mood} ${genre}`));
+        toast({
+          title: 'AI Music Suggestion',
+          description: suggestion,
+        });
+      };
+    } catch (error) {
+      console.error('Error getting AI music suggestion:', error);
+      toast({
+        title: 'AI Error',
+        description: 'Could not get AI music suggestion.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoadingAi(false);
+    }
+  };
+  
+  const togglePreview = (track: MusicTrack) => {
+    if (previewAudio) {
+      if (playingPreviewId === track.id) {
+        previewAudio.pause();
+        setPlayingPreviewId(null);
+      } else {
+        previewAudio.src = track.url;
+        previewAudio.play();
+        setPlayingPreviewId(track.id);
+      }
+    }
+  };
 
   const handleSliderChange = (key: keyof Edits) => (value: number[]) => {
     setEdits(prev => ({ ...prev, [key]: value[0] }));
@@ -62,7 +154,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters'] : ['adjustments', 'ai-video-edit'];
+  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters'] : ['adjustments', 'ai-video-edit', 'soundtrack'];
 
   return (
     <Card className="h-full flex flex-col">
@@ -171,23 +263,63 @@ export function ToolsSidebar({
             </AccordionItem>
           )}
           {fileType === 'video' && (
-             <AccordionItem value="ai-video-edit">
-             <AccordionTrigger>AI Video Edit</AccordionTrigger>
-             <AccordionContent className="space-y-4 pt-4">
-                <Textarea 
-                  placeholder="e.g., 'make a sunset vibe with slow-mo clips'"
-                  value={aiPrompt}
-                  onChange={(e) => setAiPrompt(e.target.value)}
-                  />
-                <Button 
-                  onClick={() => onAiVideoEdit(aiPrompt)} 
-                  disabled={isLoadingAi || !aiPrompt}
-                  className="w-full">
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  {isLoadingAi ? 'Applying Edits...' : 'AI Edit'}
+             <>
+              <AccordionItem value="ai-video-edit">
+                <AccordionTrigger>AI Video Edit</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                    <Textarea 
+                      placeholder="e.g., 'make a sunset vibe with slow-mo clips'"
+                      value={aiPrompt}
+                      onChange={(e) => setAiPrompt(e.target.value)}
+                      />
+                    <Button 
+                      onClick={() => onAiVideoEdit(aiPrompt)} 
+                      disabled={isLoadingAi || !aiPrompt}
+                      className="w-full">
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      {isLoadingAi ? 'Applying Edits...' : 'AI Edit'}
+                      </Button>
+                </AccordionContent>
+              </AccordionItem>
+               <AccordionItem value="soundtrack">
+                <AccordionTrigger>Smart Soundtrack</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Button onClick={handleAiMusicSuggest} disabled={isLoadingAi} className="w-full">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    {isLoadingAi ? 'Analyzing...' : 'Suggest Music with AI'}
                   </Button>
-             </AccordionContent>
-           </AccordionItem>
+                   <Input 
+                    placeholder="Search music by mood, genre..."
+                    value={musicSearch}
+                    onChange={(e) => setMusicSearch(e.target.value)}
+                  />
+                  <ScrollArea className="h-48">
+                    <div className="space-y-2">
+                    {musicResults.map(track => (
+                      <div key={track.id} className={cn("flex items-center justify-between p-2 rounded-md", activeMusicTrack?.id === track.id ? 'bg-secondary' : 'bg-transparent')}>
+                        <div className="flex items-center gap-2">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => togglePreview(track)}>
+                            {playingPreviewId === track.id ? <PauseCircle /> : <PlayCircle />}
+                          </Button>
+                          <div>
+                            <p className="text-sm font-medium">{track.title}</p>
+                            <p className="text-xs text-muted-foreground">{track.artist}</p>
+                          </div>
+                        </div>
+                        {activeMusicTrack?.id === track.id ? (
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onMusicSelect(null)}>
+                            <XCircle className="text-destructive" />
+                          </Button>
+                        ) : (
+                          <Button variant="outline" size="sm" onClick={() => onMusicSelect(track)}>Add</Button>
+                        )}
+                      </div>
+                    ))}
+                    </div>
+                  </ScrollArea>
+                </AccordionContent>
+              </AccordionItem>
+            </>
           )}
         </Accordion>
       </CardContent>

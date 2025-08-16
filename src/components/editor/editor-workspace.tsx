@@ -8,6 +8,7 @@ import { ToolsSidebar } from './tools-sidebar';
 import { Button } from '../ui/button';
 import { Download } from 'lucide-react';
 import type { Edits } from './tools-sidebar';
+import type { MusicTrack } from '@/services/music-library';
 import {
   suggestVideoEdits,
   type VideoEdits,
@@ -27,9 +28,12 @@ export function EditorWorkspace() {
     rotation: 0,
   });
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [musicTrack, setMusicTrack] = useState<MusicTrack | null>(null);
+
 
   const imageRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const resetState = () => {
@@ -45,7 +49,23 @@ export function EditorWorkspace() {
       rotation: 0,
     });
     setActiveFilter(null);
+    setMusicTrack(null);
   };
+  
+  const handleMusicSelect = (track: MusicTrack | null) => {
+    setMusicTrack(track);
+    if (audioRef.current && videoRef.current) {
+        if (track) {
+            audioRef.current.src = track.url;
+            if (!videoRef.current.paused) {
+                audioRef.current.play();
+            }
+        } else {
+            audioRef.current.pause();
+            audioRef.current.src = '';
+        }
+    }
+  }
 
   const handleFileChange = useCallback(
     async (uploadedFile: File | null) => {
@@ -92,7 +112,7 @@ export function EditorWorkspace() {
           setIsLoadingAi(false);
         }
       } else {
-        setAiSuggestions([]); // No filter suggestions for video yet
+        setAiSuggestions([]);
       }
     },
     [toast]
@@ -180,7 +200,7 @@ export function EditorWorkspace() {
     if (fileType === 'video' || !imageRef.current || !canvasRef.current) {
       toast({
         title: 'Export Not Available',
-        description: 'Video export is not yet supported.',
+        description: 'Video and audio export is not yet supported.',
         variant: 'destructive',
       });
       return;
@@ -207,6 +227,19 @@ export function EditorWorkspace() {
     link.href = canvas.toDataURL('image/png');
     link.click();
   };
+  
+    const syncAudio = (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
+        if (!audioRef.current) return;
+        const video = e.currentTarget;
+        const audio = audioRef.current;
+
+        if (video.paused && !audio.paused) {
+            audio.pause();
+        } else if (!video.paused && audio.paused) {
+            audio.play();
+        }
+        audio.currentTime = video.currentTime;
+    };
 
   if (!filePreviewUrl) {
     return <UploadZone onFileChange={handleFileChange} />;
@@ -221,7 +254,7 @@ export function EditorWorkspace() {
     <div className="grid lg:grid-cols-3 gap-8 h-full">
       <div className="lg:col-span-2 bg-card p-4 rounded-lg flex flex-col items-center justify-center relative min-h-[300px] lg:min-h-0">
         <div className="absolute top-4 right-4 z-10">
-          <Button onClick={handleExport} disabled={!file || fileType === 'video'}>
+          <Button onClick={handleExport} disabled={!file || (fileType === 'video' && !!musicTrack)}>
             <Download className="mr-2 h-4 w-4" />
             Export
           </Button>
@@ -237,6 +270,7 @@ export function EditorWorkspace() {
               crossOrigin="anonymous"
             />
           ) : (
+            <>
             <video
               ref={videoRef}
               src={filePreviewUrl}
@@ -245,21 +279,31 @@ export function EditorWorkspace() {
               controls
               autoPlay
               loop
+              muted={!!musicTrack}
+              onPlay={syncAudio}
+              onPause={syncAudio}
+              onSeeked={syncAudio}
             />
+            {musicTrack && <audio ref={audioRef} loop />}
+            </>
           )}
         </div>
         <canvas ref={canvasRef} className="hidden" />
       </div>
       <div className="lg:col-span-1">
         <ToolsSidebar
+          file={file}
           edits={edits}
           setEdits={setEdits}
           aiSuggestions={aiSuggestions}
           isLoadingAi={isLoadingAi}
+          setIsLoadingAi={setIsLoadingAi}
           activeFilter={activeFilter}
           setActiveFilter={setActiveFilter}
           fileType={fileType}
           onAiVideoEdit={handleAiVideoEdit}
+          onMusicSelect={handleMusicSelect}
+          activeMusicTrack={musicTrack}
           onNewFile={() => {
             const fileInput = document.createElement('input');
             fileInput.type = 'file';
