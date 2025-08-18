@@ -1,3 +1,7 @@
+
+'use client';
+
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -7,7 +11,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Check } from 'lucide-react';
+import { Check, Clapperboard } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
 
 const plans = [
   {
@@ -55,6 +61,32 @@ const plans = [
 ];
 
 export default function PricingPage() {
+  const { toast } = useToast();
+  const [adProgress, setAdProgress] = useState(0);
+  const [isWatchingAds, setIsWatchingAds] = useState(false);
+  const totalAds = 12;
+
+  const handleWatchAds = () => {
+    setIsWatchingAds(true);
+    setAdProgress(0);
+
+    const interval = setInterval(() => {
+      setAdProgress((prev) => {
+        const nextProgress = prev + 1;
+        if (nextProgress >= totalAds) {
+          clearInterval(interval);
+          setIsWatchingAds(false);
+          toast({
+            title: 'Pro Access Unlocked!',
+            description: 'You now have Pro access for 24 hours.',
+          });
+          return totalAds;
+        }
+        return nextProgress;
+      });
+    }, 500);
+  };
+
   return (
     <div className="container mx-auto py-12 px-4 md:px-6">
       <div className="text-center mb-12">
@@ -99,12 +131,69 @@ export default function PricingPage() {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" variant={plan.popular ? 'default' : 'outline'}>
+              <Button
+                className="w-full"
+                variant={plan.popular ? 'default' : 'outline'}
+              >
                 {plan.cta}
               </Button>
             </CardFooter>
           </Card>
         ))}
+      </div>
+      <div className="mt-16 text-center">
+         <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">
+          Get Pro for Free
+        </h2>
+      </div>
+      <div className="max-w-md mx-auto mt-8">
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline flex items-center gap-2">
+              <Clapperboard className="h-6 w-6" /> Pro for a Day
+            </CardTitle>
+            <CardDescription>
+              Watch 12 short ads to unlock all Pro features for 24 hours.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isWatchingAds ? (
+              <div className="space-y-3">
+                <div className="flex justify-between items-baseline">
+                  <p className="font-medium">Watching Ad...</p>
+                  <p className="text-sm text-muted-foreground">
+                    {adProgress} / {totalAds}
+                  </p>
+                </div>
+                <Progress value={(adProgress / totalAds) * 100} />
+              </div>
+            ) : (
+              <ul className="space-y-2 text-sm">
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-primary" />
+                  <span>Full Access to AI Filters</span>
+                </li>
+                 <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-primary" />
+                  <span>High-Resolution Export</span>
+                </li>
+                 <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-primary" />
+                  <span>No Watermark</span>
+                </li>
+              </ul>
+            )}
+          </CardContent>
+          <CardFooter>
+            <Button
+              className="w-full"
+              onClick={handleWatchAds}
+              disabled={isWatchingAds}
+            >
+              {isWatchingAds ? 'Watching...' : 'Watch Ads'}
+            </Button>
+          </CardFooter>
+        </Card>
       </div>
     </div>
   );
