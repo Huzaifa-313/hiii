@@ -54,6 +54,7 @@ import {
   Waveform,
   Mic,
   Clapperboard,
+  Type,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -530,12 +531,28 @@ export function ToolsSidebar({
                          <SelectValue placeholder="Select a voice" />
                        </SelectTrigger>
                        <SelectContent>
-                         <SelectItem value="algenib">Algenib (Male)</SelectItem>
-                         <SelectItem value="achernar">Achernar (Female)</SelectItem>
-                         <SelectItem value="sirius">Sirius (Male)</SelectItem>
-                         <SelectItem value="procyon">Procyon (Female)</SelectItem>
+                          <SelectItem value="algenib">Algenib (Male, Confident)</SelectItem>
+                          <SelectItem value="achernar">Achernar (Female, Calm)</SelectItem>
+                          <SelectItem value="sirius">Sirius (Male, Energetic)</SelectItem>
+                          <SelectItem value="procyon">Procyon (Female, Warm)</SelectItem>
+                          <SelectItem value="canopus">Canopus (Male, Deep)</SelectItem>
+                          <SelectItem value="vega">Vega (Female, Bright)</SelectItem>
+                          <SelectItem value="rigel">Rigel (Male, Authoritative)</SelectItem>
+                          <SelectItem value="altair">Altair (Female, Conversational)</SelectItem>
                        </SelectContent>
                      </Select>
+                  </div>
+                   <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-4">
+                       <div className="space-y-2">
+                          <Label htmlFor="tts-speed">Speed</Label>
+                          <Slider id="tts-speed" defaultValue={[1]} max={2} step={0.1} onValueChange={() => handleEnhancementFeature('TTS Speed')} />
+                       </div>
+                       <div className="space-y-2">
+                          <Label htmlFor="tts-pitch">Pitch</Label>
+                          <Slider id="tts-pitch" defaultValue={[1]} max={2} step={0.1} onValueChange={() => handleEnhancementFeature('TTS Pitch')} />
+                       </div>
+                    </div>
                   </div>
                   <Button
                     onClick={handleGenerateVoiceover}
@@ -630,11 +647,21 @@ export function ToolsSidebar({
                     {isLoadingAi ? 'Generating...' : 'Generate Captions with AI'}
                   </Button>
                   {generatedCaptions && (
-                    <Textarea
-                      readOnly
-                      value={generatedCaptions}
-                      className="h-32"
-                    />
+                    <>
+                      <Textarea
+                        readOnly
+                        value={generatedCaptions}
+                        className="h-32"
+                      />
+                       <Button 
+                          variant="outline" 
+                          className="w-full"
+                          onClick={() => handleEnhancementFeature('Caption Styling')}
+                        >
+                          <Type className="mr-2 h-4 w-4" />
+                          Edit Caption Style & Animations
+                       </Button>
+                    </>
                   )}
                 </AccordionContent>
               </AccordionItem>
