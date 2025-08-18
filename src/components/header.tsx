@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 import { Button } from './ui/button';
+import { ThemeToggle } from './theme-toggle';
 
 export function Header() {
   return (
@@ -68,6 +69,7 @@ export function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
+          <ThemeToggle />
           <Button asChild>
             <Link href="/editor">Get Started</Link>
           </Button>
