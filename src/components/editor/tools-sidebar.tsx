@@ -63,6 +63,7 @@ import {
   Cloudy,
   Smile,
   AspectRatio,
+  Replace,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -899,6 +900,12 @@ export function ToolsSidebar({
                       </Button>
                        <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Auto-Crop')}>
                         <AspectRatio className="h-4 w-4" /> AI Auto-Crop
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Style Transfer')}>
+                        <Palette className="h-4 w-4" /> AI Style Transfer
+                      </Button>
+                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Face Swap')}>
+                        <Replace className="h-4 w-4" /> Face Swap
                       </Button>
                     </>
                   )}
