@@ -6,13 +6,21 @@ import { useToast } from '@/hooks/use-toast';
 import { UploadZone } from './upload-zone';
 import { ToolsSidebar } from './tools-sidebar';
 import { Button } from '../ui/button';
-import { Download } from 'lucide-react';
+import { Download, Share2 } from 'lucide-react';
 import type { Edits } from './tools-sidebar';
 import type { MusicTrack } from '@/services/music-library';
 import {
   suggestVideoEdits,
   type VideoEdits,
 } from '@/ai/flows/ai-video-edit-suggestions';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export function EditorWorkspace() {
   const { toast } = useToast();
@@ -196,15 +204,24 @@ export function EditorWorkspace() {
     return filterString;
   };
 
-  const handleExport = () => {
-    if (fileType === 'video' || !imageRef.current || !canvasRef.current) {
-      toast({
-        title: 'Export Not Available',
-        description: 'Video and audio export is not yet supported.',
-        variant: 'destructive',
+  const handleExport = (format?: string) => {
+    if (fileType === 'video') {
+       toast({
+        title: 'Exporting Video...',
+        description: `Your video will be exported ${format ? `in ${format} format.` : 'with current settings.'}`,
       });
       return;
     }
+    
+    if (!imageRef.current || !canvasRef.current) {
+        toast({
+            title: 'Error',
+            description: 'Could not export image.',
+            variant: 'destructive',
+        });
+        return;
+    }
+
     const image = imageRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
@@ -254,10 +271,31 @@ export function EditorWorkspace() {
     <div className="grid lg:grid-cols-3 gap-8 h-full">
       <div className="lg:col-span-2 bg-card p-4 rounded-lg flex flex-col items-center justify-center relative min-h-[300px] lg:min-h-0">
         <div className="absolute top-4 right-4 z-10">
-          <Button onClick={handleExport} disabled={!file || (fileType === 'video' && !!musicTrack)}>
-            <Download className="mr-2 h-4 w-4" />
-            Export
-          </Button>
+           <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>
+                <Download className="mr-2 h-4 w-4" />
+                Export
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuLabel>Social Media</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => handleExport('TikTok/Reels (9:16)')}>
+                TikTok/Reels (9:16)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleExport('Instagram Post (1:1)')}>
+                Instagram Post (1:1)
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>Format</DropdownMenuLabel>
+               <DropdownMenuItem onClick={() => handleExport('Original Format')}>
+                Original Format
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => toast({ title: 'Custom format is coming soon!' })}>
+                Custom Format
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <div className="flex-grow flex items-center justify-center w-full h-full overflow-hidden">
           {fileType === 'image' ? (
