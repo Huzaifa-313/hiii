@@ -42,6 +42,7 @@ import {
   Search,
   Moon,
   Aperture,
+  Hash,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -508,6 +509,18 @@ export function ToolsSidebar({
                       className="h-32"
                     />
                   )}
+                </AccordionContent>
+              </AccordionItem>
+               <AccordionItem value="auto-hashtags">
+                <AccordionTrigger>AI Auto-Hashtags</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Button
+                    onClick={() => handleEnhancementFeature('Auto-Hashtags')}
+                    className="w-full"
+                  >
+                    <Hash className="mr-2 h-4 w-4" />
+                    Generate Hashtags
+                  </Button>
                 </AccordionContent>
               </AccordionItem>
                <AccordionItem value="ai-script-generator">

@@ -24,6 +24,18 @@ export function Header() {
           >
             Editor
           </Link>
+           <Link
+            href="/live"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Live
+          </Link>
+           <Link
+            href="/podcast"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Podcast
+          </Link>
           <Link
             href="/pricing"
             className="text-muted-foreground transition-colors hover:text-foreground"
