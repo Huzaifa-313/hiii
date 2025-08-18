@@ -529,11 +529,15 @@ export function ToolsSidebar({
                     Detect Music
                   </Button>
                   </div>
-                   <Input 
-                    placeholder="Search music by mood, genre..."
-                    value={musicSearch}
-                    onChange={(e) => setMusicSearch(e.target.value)}
-                  />
+                   <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                      placeholder="Search music by mood, genre, #tags..."
+                      value={musicSearch}
+                      onChange={(e) => setMusicSearch(e.target.value)}
+                      className="pl-10"
+                    />
+                   </div>
                   <ScrollArea className="h-48">
                     <div className="space-y-2">
                     {musicResults.map(track => (

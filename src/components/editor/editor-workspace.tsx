@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { UploadZone } from './upload-zone';
 import { ToolsSidebar } from './tools-sidebar';
 import { Button } from '../ui/button';
-import { Download, Share2, SplitSquareHorizontal, MoreVertical, Wand2, Unlink, PlusSquare } from 'lucide-react';
+import { Download, Share2, SplitSquareHorizontal, MoreVertical, Wand2, Unlink, PlusSquare, View } from 'lucide-react';
 import type { Edits } from './tools-sidebar';
 import type { MusicTrack } from '@/services/music-library';
 import {
@@ -377,6 +377,26 @@ export function EditorWorkspace() {
             >
                 <SplitSquareHorizontal className="h-4 w-4" />
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <View className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Workspace</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleFeatureClick('Save Layout')}>
+                  Save Layout
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => handleFeatureClick('Default View')}>
+                  Default View
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleFeatureClick('Minimalist View')}>
+                  Minimalist View
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon">
