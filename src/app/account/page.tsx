@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -18,6 +19,7 @@ import { LogIn } from 'lucide-react';
 
 export default function AccountPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -28,6 +30,7 @@ export default function AccountPage() {
         title: 'Login Successful',
         description: 'Welcome back, Admin!',
       });
+      router.push('/admin');
     } else {
       toast({
         title: 'Login Failed',

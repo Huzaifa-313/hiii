@@ -36,6 +36,12 @@ export function Header() {
           >
             Referral
           </Link>
+           <Link
+            href="/admin"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Admin
+          </Link>
           <Link
             href="/account"
             className="text-muted-foreground transition-colors hover:text-foreground"
