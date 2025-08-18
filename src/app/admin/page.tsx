@@ -46,19 +46,28 @@ export default function AdminPage() {
   const handleGrantAccess = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
+      toast({
+        title: 'Error',
+        description: 'Please enter a user email.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (grantedUsers.some(user => user.email === email)) {
         toast({
-            title: 'Error',
-            description: 'Please enter a user email.',
+            title: 'Access Denied',
+            description: 'This user has already been granted a free trial.',
             variant: 'destructive',
         });
         return;
     }
 
     const newUser: GrantedUser = {
-        email,
-        duration: `${duration} days`,
-        grantedAt: new Date().toLocaleString(),
-    }
+      email,
+      duration: `${duration} days`,
+      grantedAt: new Date().toLocaleString(),
+    };
 
     setGrantedUsers(prev => [newUser, ...prev]);
 
@@ -88,7 +97,7 @@ export default function AdminPage() {
               <UserPlus /> Grant Premium Access
             </CardTitle>
             <CardDescription>
-              Select a user and a duration to grant them Pro access.
+              Select a user and a duration to grant them Pro access. This can only be done once per user.
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleGrantAccess}>
