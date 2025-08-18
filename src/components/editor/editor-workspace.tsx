@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Timeline } from './timeline';
 import { cn } from '@/lib/utils';
+import { FloatingToolbar } from './floating-toolbar';
 
 export function EditorWorkspace() {
   const { toast } = useToast();
@@ -407,6 +408,7 @@ export function EditorWorkspace() {
                 {showSplitView && <div className="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded">Edited</div>}
             </div>
           </div>
+          <FloatingToolbar />
           <canvas ref={canvasRef} className="hidden" />
         </div>
         <Timeline />
