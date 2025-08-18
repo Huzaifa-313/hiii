@@ -1,4 +1,3 @@
-
 'use client';
 import { Dispatch, SetStateAction, useState, useEffect, useCallback } from 'react';
 import {
@@ -64,6 +63,8 @@ import {
   Smile,
   AspectRatio,
   Replace,
+  GalleryHorizontalEnd,
+  PaintBucket,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -906,6 +907,12 @@ export function ToolsSidebar({
                       </Button>
                        <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Face Swap')}>
                         <Replace className="h-4 w-4" /> Face Swap
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Panorama Fix')}>
+                        <GalleryHorizontalEnd className="h-4 w-4" /> AI Panorama Fix
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Colorize B&amp;W')}>
+                        <PaintBucket className="h-4 w-4" /> AI Colorize B&amp;W
                       </Button>
                     </>
                   )}
