@@ -288,7 +288,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['templates', 'adjustments', 'ai-video-edit', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai', 'history'];
+  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['templates', 'adjustments', 'ai-assistant', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai', 'history'];
 
   return (
     <Card className="h-full flex flex-col">
@@ -428,11 +428,11 @@ export function ToolsSidebar({
           )}
           {fileType === 'video' && (
              <>
-              <AccordionItem value="ai-video-edit">
-                <AccordionTrigger>AI Video Edit</AccordionTrigger>
+              <AccordionItem value="ai-assistant">
+                <AccordionTrigger>AI Assistant</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
                     <Textarea 
-                      placeholder="e.g., 'make a sunset vibe with slow-mo clips'"
+                      placeholder="e.g., 'Make this clip epic with slow-mo and explosions'"
                       value={aiPrompt}
                       onChange={(e) => setAiPrompt(e.target.value)}
                       />
@@ -441,7 +441,7 @@ export function ToolsSidebar({
                       disabled={isLoadingAi || !aiPrompt}
                       className="w-full">
                       <Sparkles className="mr-2 h-4 w-4" />
-                      {isLoadingAi ? 'Applying Edits...' : 'AI Edit'}
+                      {isLoadingAi ? 'Applying Edits...' : 'Generate Edits'}
                       </Button>
                 </AccordionContent>
               </AccordionItem>
