@@ -29,6 +29,10 @@ import {
   AudioLines,
   Captions,
   LayoutGrid,
+  Palette,
+  ScanFace,
+  PersonStanding,
+  TrendingUp,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -252,7 +256,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['templates', 'adjustments', 'ai-video-edit', 'soundtrack', 'voiceover', 'captions', 'enhancements'];
+  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['templates', 'adjustments', 'ai-video-edit', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai'];
 
   return (
     <Card className="h-full flex flex-col">
@@ -531,6 +535,25 @@ export function ToolsSidebar({
                 </div>
               </AccordionContent>
             </AccordionItem>
+             {fileType === 'video' && (
+              <AccordionItem value="advanced-ai">
+                <AccordionTrigger>Advanced AI Tools</AccordionTrigger>
+                <AccordionContent className="space-y-2 pt-4">
+                   <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Style Transfer')}>
+                    <Palette className="h-4 w-4" /> AI Style Transfer
+                  </Button>
+                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Tracking')}>
+                    <ScanFace className="h-4 w-4" /> Object Tracking
+                  </Button>
+                   <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Green Screen')}>
+                    <PersonStanding className="h-4 w-4" /> Green Screen
+                  </Button>
+                   <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Trend Analyzer')}>
+                    <TrendingUp className="h-4 w-4" /> Trend Analyzer
+                  </Button>
+                </AccordionContent>
+              </AccordionItem>
+            )}
         </Accordion>
       </CardContent>
       <CardFooter>
