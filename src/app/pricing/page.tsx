@@ -44,6 +44,28 @@ const plans = [
     cta: 'Choose Monthly',
   },
   {
+    name: '6 Months',
+    price: '$80',
+    period: '/6 months',
+    description: 'A great option for short-term projects.',
+    features: [
+        'All Monthly Features',
+        'Priority Support',
+    ],
+    cta: 'Choose 6 Months',
+  },
+  {
+    name: '9 Months',
+    price: '$115',
+    period: '/9 months',
+    description: 'Perfect for medium-length creative endeavors.',
+    features: [
+        'All Monthly Features',
+        'Priority Support',
+    ],
+    cta: 'Choose 9 Months',
+  },
+  {
     name: 'Yearly',
     price: '$99',
     period: '/year',
@@ -56,6 +78,39 @@ const plans = [
     ],
     cta: 'Choose Yearly',
     popular: true,
+  },
+  {
+    name: '2 Years',
+    price: '$189',
+    period: '/2 years',
+    description: 'Commit for two years and save even more.',
+    features: [
+      'All Yearly Features',
+      'Team Collaboration Tools',
+    ],
+    cta: 'Choose 2 Years',
+  },
+  {
+    name: '3 Years',
+    price: '$269',
+    period: '/3 years',
+    description: 'A plan for serious creators with long-term vision.',
+    features: [
+      'All Yearly Features',
+      'Custom Integrations',
+    ],
+    cta: 'Choose 3 Years',
+  },
+  {
+    name: '4 Years',
+    price: '$339',
+    period: '/4 years',
+    description: 'Lock in your price and features for the long haul.',
+    features: [
+      'All Yearly Features',
+      'Beta Access to New Features',
+    ],
+    cta: 'Choose 4 Years',
   },
    {
     name: '5 Years',
@@ -109,7 +164,7 @@ export default function PricingPage() {
           Unlock more features and take your content to the next level.
         </p>
       </div>
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 items-start">
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 items-start">
         {plans.map((plan) => (
           <Card
             key={plan.name}

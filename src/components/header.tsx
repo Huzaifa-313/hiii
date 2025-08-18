@@ -36,6 +36,12 @@ export function Header() {
           >
             Referral
           </Link>
+          <Link
+            href="/account"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Account
+          </Link>
         </nav>
         <div className="flex items-center gap-4">
           <Button asChild>
