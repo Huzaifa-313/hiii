@@ -67,6 +67,9 @@ import {
   GalleryHorizontalEnd,
   PaintBucket,
   Brush,
+  Combine,
+  Crosshair,
+  ImageIcon,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -918,6 +921,15 @@ export function ToolsSidebar({
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Masking Brush')}>
                         <Brush className="h-4 w-4" /> AI Masking Brush (Pro)
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI HDR Merge')}>
+                        <Combine className="h-4 w-4" /> AI HDR Merge (Pro)
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Focus Stacking')}>
+                        <Crosshair className="h-4 w-4" /> AI Focus Stacking (Pro)
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Generative Fill')}>
+                        <ImageIcon className="h-4 w-4" /> AI Generative Fill (Pro)
                       </Button>
                     </>
                   )}
