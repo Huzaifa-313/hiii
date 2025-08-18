@@ -71,6 +71,7 @@ import { generateSpeech } from '@/ai/flows/tts-flow';
 import { generateCaptions } from '@/ai/flows/auto-captions-flow';
 import Image from 'next/image';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { ProModal } from './pro-modal';
 
 export type Edits = {
   brightness: number;
@@ -146,12 +147,19 @@ export function ToolsSidebar({
   const [voiceoverText, setVoiceoverText] = useState('');
   const [generatedVoiceover, setGeneratedVoiceover] = useState<string | null>(null);
   const [generatedCaptions, setGeneratedCaptions] = useState<string | null>(null);
+  const [isProModalOpen, setIsProModalOpen] = useState(false);
+  const [proModalFeatureName, setProModalFeatureName] = useState('');
 
   const { toast } = useToast();
   
   const [previewAudio, setPreviewAudio] = useState<HTMLAudioElement | null>(null);
   const [playingPreviewId, setPlayingPreviewId] = useState<string | null>(null);
 
+  const handleProFeatureClick = (featureName: string) => {
+    setProModalFeatureName(featureName);
+    setIsProModalOpen(true);
+  };
+  
   const handleEnhancementFeature = (featureName: string) => {
     toast({
         title: 'Coming Soon!',
@@ -292,6 +300,12 @@ export function ToolsSidebar({
   const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['templates', 'adjustments', 'ai-assistant', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai', 'history'];
 
   return (
+    <>
+    <ProModal 
+        isOpen={isProModalOpen}
+        onClose={() => setIsProModalOpen(false)}
+        featureName={proModalFeatureName}
+    />
     <Card className="h-full flex flex-col">
       <CardHeader>
         <CardTitle>Editing Tools</CardTitle>
@@ -788,8 +802,12 @@ export function ToolsSidebar({
               <AccordionTrigger>AI Enhancer</AccordionTrigger>
               <AccordionContent className="space-y-6 pt-4">
                 <div>
-                  <Label className="mb-2 block">Resolution Upscale</Label>
-                  <RadioGroup defaultValue="none" onValueChange={() => handleEnhancementFeature('Resolution Upscaling')}>
+                  <Label className="mb-2 block">Resolution Upscale (Pro)</Label>
+                  <RadioGroup defaultValue="none" onValueChange={(value) => {
+                    if (value !== 'none') {
+                      handleProFeatureClick(`${value.toUpperCase()} Upscaling`);
+                    }
+                  }}>
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="none" id="res-none" />
                       <Label htmlFor="res-none">None</Label>
@@ -899,7 +917,6 @@ export function ToolsSidebar({
         </Button>
       </CardFooter>
     </Card>
+    </>
   );
 }
-
-    

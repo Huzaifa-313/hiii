@@ -238,57 +238,67 @@ export function EditorWorkspace() {
 
 
   const handleExport = (format?: string) => {
-    // Simulate AI Moderation
+    // Simulate AI Moderation & Pro plan check
     toast({
-      title: 'AI Moderation',
+      title: 'Preparing Export',
       description: 'Checking for copyrighted content...',
     });
     
-    // Simulate a delay for the check
     setTimeout(() => {
         toast({
-            title: 'AI Moderation',
-            description: 'No copyrighted content found. Starting export.',
+            title: 'AI Moderation Passed',
+            description: 'No copyrighted content found.',
         });
 
-        if (fileType === 'video') {
-           toast({
-            title: 'Exporting Video...',
-            description: `Your video will be exported ${format ? `in ${format} format.` : 'with current settings.'}`,
-          });
-          return;
+        // Simulate checking for Pro plan
+        const isProUser = false; // Change to true to simulate a pro user
+        if (!isProUser) {
+             toast({
+                title: 'Free Plan Export',
+                description: 'Your export will include an EditAI watermark. Upgrade to Pro to remove it.',
+            });
         }
-        
-        if (!imageRef.current || !canvasRef.current) {
-            toast({
-                title: 'Error',
-                description: 'Could not export image.',
-                variant: 'destructive',
+
+        setTimeout(() => {
+          if (fileType === 'video') {
+             toast({
+              title: 'Exporting Video...',
+              description: `Your video will be exported ${format ? `in ${format} format.` : 'with current settings.'}`,
             });
             return;
-        }
+          }
+          
+          if (!imageRef.current || !canvasRef.current) {
+              toast({
+                  title: 'Error',
+                  description: 'Could not export image.',
+                  variant: 'destructive',
+              });
+              return;
+          }
 
-        const image = imageRef.current;
-        const canvas = canvasRef.current;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+          const image = imageRef.current;
+          const canvas = canvasRef.current;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
 
-        const { naturalWidth: width, naturalHeight: height } = image;
-        canvas.width = width;
-        canvas.height = height;
+          const { naturalWidth: width, naturalHeight: height } = image;
+          canvas.width = width;
+          canvas.height = height;
 
-        ctx.filter = getCssFilterString(activeFilter, edits);
+          ctx.filter = getCssFilterString(activeFilter, edits);
 
-        ctx.save();
-        ctx.translate(width / 2, height / 2);
-        ctx.rotate((edits.rotation * Math.PI) / 180);
-        ctx.drawImage(image, -width / 2, -height / 2, width, height);
-        ctx.restore();
+          ctx.save();
+          ctx.translate(width / 2, height / 2);
+          ctx.rotate((edits.rotation * Math.PI) / 180);
+          ctx.drawImage(image, -width / 2, -height / 2, width, height);
+          ctx.restore();
 
-        const link = document.createElement('a');
-        link.download = `edited-${file?.name || 'image.png'}`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
+          const link = document.createElement('a');
+          link.download = `edited-${file?.name || 'image.png'}`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        }, 1500)
     }, 2000);
   };
   
@@ -474,5 +484,3 @@ export function EditorWorkspace() {
     </div>
   );
 }
-
-    
