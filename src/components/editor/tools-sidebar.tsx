@@ -720,5 +720,3 @@ export function ToolsSidebar({
     </Card>
   );
 }
-
-    
