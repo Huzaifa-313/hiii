@@ -1,3 +1,4 @@
+
 'use client';
 import { Dispatch, SetStateAction, useState, useEffect, useCallback } from 'react';
 import {
@@ -75,6 +76,14 @@ const templates = [
     { name: 'Workout Motivation', hint: 'fitness gym' },
     { name: 'Cooking Recipe', hint: 'delicious food' },
     { name: 'Travel Diary', hint: 'travel adventure' },
+    { name: 'Live Photo Pop', hint: 'portrait moving' },
+    { name: 'Animated Story', hint: 'animated text' },
+    { name: 'Fashion Reel', hint: 'fashion model' },
+    { name: 'Tech Unboxing', hint: 'tech gadget' },
+    { name: 'Corporate Slides', hint: 'business meeting' },
+    { name: 'Event Recap', hint: 'party concert' },
+    { name: 'Minimalist Quote', hint: 'inspirational quote' },
+    { name: 'Glitch Effect', hint: 'abstract glitch' },
 ];
 
 export function ToolsSidebar({
