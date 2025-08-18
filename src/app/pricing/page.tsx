@@ -30,8 +30,8 @@ const plans = [
     cta: 'Start for Free',
   },
   {
-    name: 'Pro',
-    price: '$12',
+    name: 'Monthly',
+    price: '$15',
     period: '/month',
     description: 'For professionals who need more power and features.',
     features: [
@@ -41,22 +41,34 @@ const plans = [
       'No Watermark',
       'Priority Support',
     ],
-    cta: 'Go Pro',
-    popular: true,
+    cta: 'Choose Monthly',
   },
   {
-    name: 'Business',
-    price: '$40',
-    period: '/month',
-    description: 'For teams and agencies managing multiple projects.',
+    name: 'Yearly',
+    price: '$99',
+    period: '/year',
+    description: 'Save 45% with our most popular plan for dedicated creators.',
     features: [
-      'All Pro Features',
+      'All Monthly Features',
       'Team Collaboration Tools',
       '4K Export Quality',
       'Dedicated Account Manager',
-      'Custom Integrations',
     ],
-    cta: 'Contact Sales',
+    cta: 'Choose Yearly',
+    popular: true,
+  },
+   {
+    name: '5 Years',
+    price: '$299',
+    period: '/5 years',
+    description: 'The best value for long-term projects and professionals.',
+    features: [
+      'All Yearly Features',
+      'Custom Integrations',
+      'Beta Access to New Features',
+      'Personalized Onboarding',
+    ],
+    cta: 'Choose 5 Years',
   },
 ];
 
@@ -97,7 +109,7 @@ export default function PricingPage() {
           Unlock more features and take your content to the next level.
         </p>
       </div>
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 items-start">
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 items-start">
         {plans.map((plan) => (
           <Card
             key={plan.name}
