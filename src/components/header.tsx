@@ -30,6 +30,12 @@ export function Header() {
           >
             Pricing
           </Link>
+           <Link
+            href="/marketplace"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Marketplace
+          </Link>
           <Link
             href="/referral"
             className="text-muted-foreground transition-colors hover:text-foreground"

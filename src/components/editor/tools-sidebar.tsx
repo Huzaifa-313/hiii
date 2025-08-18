@@ -39,6 +39,9 @@ import {
   Camera,
   BookOpen,
   Laugh,
+  Search,
+  Moon,
+  Aperture,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -422,10 +425,16 @@ export function ToolsSidebar({
                <AccordionItem value="soundtrack">
                 <AccordionTrigger>Smart Soundtrack</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
+                  <div className="grid grid-cols-2 gap-2">
                   <Button onClick={handleAiMusicSuggest} disabled={isLoadingAi} className="w-full">
                     <Sparkles className="mr-2 h-4 w-4" />
-                    {isLoadingAi ? 'Analyzing...' : 'Suggest Music with AI'}
+                    {isLoadingAi ? 'Analyzing...' : 'AI Suggest'}
                   </Button>
+                   <Button onClick={() => handleEnhancementFeature('Music Detection')} disabled={isLoadingAi} className="w-full" variant="outline">
+                    <Search className="mr-2 h-4 w-4" />
+                    Detect Music
+                  </Button>
+                  </div>
                    <Input 
                     placeholder="Search music by mood, genre..."
                     value={musicSearch}
@@ -601,6 +610,12 @@ export function ToolsSidebar({
                   </Label>
                   <Switch id="denoise" onCheckedChange={() => handleEnhancementFeature('Denoise')} />
                 </div>
+                 <div className="flex items-center justify-between">
+                  <Label htmlFor="low-light" className="flex items-center gap-2">
+                    <Moon className="h-4 w-4" /> Low Light Optimizer
+                  </Label>
+                  <Switch id="low-light" onCheckedChange={() => handleEnhancementFeature('Low Light Optimizer')} />
+                </div>
                 <div className="flex items-center justify-between">
                   <Label htmlFor="color-correction" className="flex items-center gap-2">
                     <Paintbrush className="h-4 w-4" /> Auto Color Correction
@@ -624,6 +639,9 @@ export function ToolsSidebar({
                   </Button>
                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Green Screen')}>
                     <PersonStanding className="h-4 w-4" /> Green Screen
+                  </Button>
+                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Portrait Mode (Bokeh)')}>
+                    <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
                   </Button>
                   <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Batch Processing')}>
                     <Layers className="h-4 w-4" /> Batch Processing
