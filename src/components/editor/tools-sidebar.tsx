@@ -887,6 +887,9 @@ export function ToolsSidebar({
                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Trend Analyzer')}>
                       <TrendingUp className="h-4 w-4" /> Trend Analyzer
                     </Button>
+                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Smart Audio Sync')}>
+                      <Magnet className="h-4 w-4" /> Smart Audio Sync
+                    </Button>
                   </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="history">
