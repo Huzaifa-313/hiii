@@ -60,6 +60,9 @@ import {
   CameraOff,
   Bot,
   Eraser,
+  Cloudy,
+  Smile,
+  AspectRatio,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -884,9 +887,20 @@ export function ToolsSidebar({
                 <AccordionTrigger>Advanced AI Tools</AccordionTrigger>
                 <AccordionContent className="space-y-2 pt-4">
                   {fileType === 'image' && (
+                    <>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Eraser')}>
                         <Eraser className="h-4 w-4" /> Object Eraser
                       </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Sky Replacement')}>
+                        <Cloudy className="h-4 w-4" /> Sky Replacement
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Portrait Retouch')}>
+                        <Smile className="h-4 w-4" /> Portrait Retouch
+                      </Button>
+                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Auto-Crop')}>
+                        <AspectRatio className="h-4 w-4" /> AI Auto-Crop
+                      </Button>
+                    </>
                   )}
                   {fileType === 'video' && (
                     <>
