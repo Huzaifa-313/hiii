@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
@@ -6,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { UploadZone } from './upload-zone';
 import { ToolsSidebar } from './tools-sidebar';
 import { Button } from '../ui/button';
-import { Download, Share2 } from 'lucide-react';
+import { Download, Share2, SplitSquareHorizontal } from 'lucide-react';
 import type { Edits } from './tools-sidebar';
 import type { MusicTrack } from '@/services/music-library';
 import {
@@ -21,6 +22,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Timeline } from './timeline';
+import { cn } from '@/lib/utils';
 
 export function EditorWorkspace() {
   const { toast } = useToast();
@@ -38,6 +41,7 @@ export function EditorWorkspace() {
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [musicTrack, setMusicTrack] = useState<MusicTrack | null>(null);
   const [voiceoverTrack, setVoiceoverTrack] = useState<string | null>(null);
+  const [showSplitView, setShowSplitView] = useState(false);
 
 
   const imageRef = useRef<HTMLImageElement>(null);
@@ -61,6 +65,7 @@ export function EditorWorkspace() {
     setActiveFilter(null);
     setMusicTrack(null);
     setVoiceoverTrack(null);
+    setShowSplitView(false);
   };
   
   const handleMusicSelect = (track: MusicTrack | null) => {
@@ -300,79 +305,111 @@ export function EditorWorkspace() {
     transform: `rotate(${edits.rotation}deg)`,
     filter: getCssFilterString(activeFilter, edits),
   };
+  
+  const originalMediaStyle = {
+     transform: `rotate(0deg)`,
+     filter: `brightness(100%) contrast(100%) saturate(100%)`,
+  };
+
+  const renderMedia = (isOriginal = false) => {
+    const style = isOriginal ? originalMediaStyle : mediaStyle;
+    if (fileType === 'image') {
+      return (
+        <img
+          ref={isOriginal ? null : imageRef}
+          src={filePreviewUrl}
+          alt="Preview"
+          className="max-w-full max-h-full object-contain"
+          style={style}
+          crossOrigin="anonymous"
+        />
+      );
+    }
+    return (
+        <>
+            <video
+              ref={isOriginal ? null : videoRef}
+              src={filePreviewUrl}
+              className="max-w-full max-h-full object-contain"
+              style={style}
+              controls={!isOriginal}
+              autoPlay={!isOriginal}
+              loop
+              muted={isOriginal || !!musicTrack || !!voiceoverTrack}
+              onPlay={isOriginal ? undefined : syncAudio}
+              onPause={isOriginal ? undefined : syncAudio}
+              onSeeked={isOriginal ? undefined : syncAudio}
+            />
+            {!isOriginal && musicTrack && <audio ref={musicAudioRef} loop />}
+            {!isOriginal && voiceoverTrack && <audio ref={voiceoverAudioRef} />}
+        </>
+    )
+  }
 
   return (
     <div className="grid lg:grid-cols-3 gap-8 h-full">
-      <div className="lg:col-span-2 bg-card p-4 rounded-lg flex flex-col items-center justify-center relative min-h-[300px] lg:min-h-0">
-        <div className="absolute top-4 right-4 z-10 flex gap-2">
-           <Button
-            variant="outline"
-            onClick={() =>
-              toast({
-                title: 'Coming Soon!',
-                description: 'Collaborative editing is in development.',
-              })
-            }
-          >
-            <Share2 className="mr-2 h-4 w-4" /> Share
-          </Button>
-           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button>
-                <Download className="mr-2 h-4 w-4" />
-                Export
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuLabel>Social Media</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => handleExport('TikTok/Reels (9:16)')}>
-                TikTok/Reels (9:16)
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleExport('Instagram Post (1:1)')}>
-                Instagram Post (1:1)
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel>Format</DropdownMenuLabel>
-               <DropdownMenuItem onClick={() => handleExport('Original Format')}>
-                Original Format
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => toast({ title: 'Custom format is coming soon!' })}>
-                Custom Format
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+      <div className="lg:col-span-2 flex flex-col h-full">
+        <div className="bg-card p-4 rounded-lg flex flex-col items-center justify-center relative flex-1 min-h-[300px] lg:min-h-0">
+          <div className="absolute top-4 right-4 z-10 flex gap-2">
+            <Button
+                variant={showSplitView ? "secondary" : "outline"}
+                size="icon"
+                onClick={() => setShowSplitView(!showSplitView)}
+            >
+                <SplitSquareHorizontal className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                toast({
+                  title: 'Coming Soon!',
+                  description: 'Collaborative editing is in development.',
+                })
+              }
+            >
+              <Share2 className="mr-2 h-4 w-4" /> Share
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button>
+                  <Download className="mr-2 h-4 w-4" />
+                  Export
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Social Media</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleExport('TikTok/Reels (9:16)')}>
+                  TikTok/Reels (9:16)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('Instagram Post (1:1)')}>
+                  Instagram Post (1:1)
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>Format</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleExport('Original Format')}>
+                  Original Format
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => toast({ title: 'Custom format is coming soon!' })}>
+                  Custom Format
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <div className={cn("flex-grow flex items-center justify-center w-full h-full overflow-hidden", showSplitView && "grid grid-cols-2 gap-2")}>
+            {showSplitView && (
+                <div className="w-full h-full flex flex-col items-center justify-center relative">
+                    {renderMedia(true)}
+                    <div className="absolute bottom-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded">Original</div>
+                </div>
+            )}
+            <div className="w-full h-full flex flex-col items-center justify-center relative">
+                {renderMedia()}
+                {showSplitView && <div className="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded">Edited</div>}
+            </div>
+          </div>
+          <canvas ref={canvasRef} className="hidden" />
         </div>
-        <div className="flex-grow flex items-center justify-center w-full h-full overflow-hidden">
-          {fileType === 'image' ? (
-            <img
-              ref={imageRef}
-              src={filePreviewUrl}
-              alt="Preview"
-              className="max-w-full max-h-full object-contain"
-              style={mediaStyle}
-              crossOrigin="anonymous"
-            />
-          ) : (
-            <>
-            <video
-              ref={videoRef}
-              src={filePreviewUrl}
-              className="max-w-full max-h-full object-contain"
-              style={mediaStyle}
-              controls
-              autoPlay
-              loop
-              muted={!!musicTrack || !!voiceoverTrack}
-              onPlay={syncAudio}
-              onPause={syncAudio}
-              onSeeked={syncAudio}
-            />
-            {musicTrack && <audio ref={musicAudioRef} loop />}
-            {voiceoverTrack && <audio ref={voiceoverAudioRef} />}
-            </>
-          )}
-        </div>
-        <canvas ref={canvasRef} className="hidden" />
+        <Timeline />
       </div>
       <div className="lg:col-span-1">
         <ToolsSidebar
