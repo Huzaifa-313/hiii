@@ -16,8 +16,15 @@ import {
   Type,
   Wand2,
   Plus,
+  Minus,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
+import { Slider } from '../ui/slider';
+import { useToast } from '@/hooks/use-toast';
+import { Label } from '../ui/label';
+import { Switch } from '../ui/switch';
 
 interface TrackProps {
   label: string;
@@ -66,6 +73,10 @@ const TrackGroup = ({ title, tracks }: TrackGroupProps) => {
 };
 
 export function Timeline() {
+  const { toast } = useToast();
+  const [zoomLevel, setZoomLevel] = useState(50);
+  const [isSnapEnabled, setIsSnapEnabled] = useState(true);
+
   const videoTracks = [
     { label: 'V1', icon: <Film className="h-4 w-4" /> },
     { label: 'V2', icon: <Film className="h-4 w-4" /> },
@@ -75,15 +86,46 @@ export function Timeline() {
     { label: 'A1', icon: <Music className="h-4 w-4" /> },
     { label: 'A2', icon: <Music className="h-4 w-4" /> },
   ];
+  
+  const handleFeatureClick = (featureName: string) => {
+    toast({
+        title: 'Coming Soon!',
+        description: `${featureName} is under development.`,
+    });
+  };
 
   return (
     <div className="bg-card rounded-lg mt-4 flex flex-col h-[250px]">
-      <div className="p-2 border-b border-border flex justify-between items-center">
-        <h3 className="font-semibold">Timeline</h3>
-        <Button variant="ghost" size="sm">
-          <Plus className="h-4 w-4 mr-2" />
-          Add Track
-        </Button>
+      <div className="p-2 border-b border-border flex justify-between items-center gap-4">
+        <div className="flex items-center gap-2">
+           <Button variant="ghost" size="sm" onClick={() => handleFeatureClick('Add Track')}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Track
+            </Button>
+            <div className="flex items-center space-x-2">
+                <Switch 
+                    id="snap-toggle" 
+                    checked={isSnapEnabled}
+                    onCheckedChange={setIsSnapEnabled}
+                />
+                <Label htmlFor="snap-toggle">Snap</Label>
+            </div>
+        </div>
+        <div className="flex-1 max-w-xs flex items-center gap-2">
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setZoomLevel(val => Math.max(val - 10, 0))}>
+                <ZoomOut className="h-4 w-4" />
+            </Button>
+            <Slider
+                value={[zoomLevel]}
+                onValueChange={(value) => setZoomLevel(value[0])}
+                min={0}
+                max={100}
+                step={1}
+             />
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setZoomLevel(val => Math.min(val + 10, 100))}>
+                <ZoomIn className="h-4 w-4" />
+            </Button>
+        </div>
       </div>
       <ScrollArea className="flex-1">
         <div className="p-2 space-y-2">
