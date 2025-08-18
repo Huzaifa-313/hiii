@@ -56,6 +56,7 @@ import {
   Clapperboard,
   Type,
   Shuffle,
+  Magnet,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -900,3 +901,5 @@ export function ToolsSidebar({
     </Card>
   );
 }
+
+    
