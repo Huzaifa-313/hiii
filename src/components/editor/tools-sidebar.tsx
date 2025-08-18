@@ -26,6 +26,8 @@ import {
   Film,
   Sparkle,
   AudioLines,
+  Captions,
+  LayoutGrid,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -37,6 +39,8 @@ import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Switch } from '../ui/switch';
 import { generateSpeech } from '@/ai/flows/tts-flow';
+import { generateCaptions } from '@/ai/flows/auto-captions-flow';
+import Image from 'next/image';
 
 export type Edits = {
   brightness: number;
@@ -62,6 +66,17 @@ type ToolsSidebarProps = {
   onVoiceoverGenerated: (audioDataUri: string | null) => void;
 };
 
+const templates = [
+    { name: 'Meme Special', hint: 'funny meme' },
+    { name: 'Vlog Day', hint: 'travel vlog' },
+    { name: 'Cinematic Intro', hint: 'cinematic landscape' },
+    { name: 'Product Showcase', hint: 'product photo' },
+    { name: 'Gaming Highlights', hint: 'video game' },
+    { name: 'Workout Motivation', hint: 'fitness gym' },
+    { name: 'Cooking Recipe', hint: 'delicious food' },
+    { name: 'Travel Diary', hint: 'travel adventure' },
+];
+
 export function ToolsSidebar({
   file,
   edits,
@@ -84,6 +99,7 @@ export function ToolsSidebar({
   const [aiMusicSuggestion, setAiMusicSuggestion] = useState<string | null>(null);
   const [voiceoverText, setVoiceoverText] = useState('');
   const [generatedVoiceover, setGeneratedVoiceover] = useState<string | null>(null);
+  const [generatedCaptions, setGeneratedCaptions] = useState<string | null>(null);
 
   const { toast } = useToast();
   
@@ -175,6 +191,36 @@ export function ToolsSidebar({
       setIsLoadingAi(false);
     }
   };
+
+  const handleGenerateCaptions = async () => {
+    if (!file || !file.type.startsWith('video/')) return;
+    setIsLoadingAi(true);
+    setGeneratedCaptions(null);
+    try {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onloadend = async () => {
+        const base64data = reader.result as string;
+        const { captions } = await generateCaptions({
+          contentDataUri: base64data,
+        });
+        setGeneratedCaptions(captions);
+        toast({
+          title: 'Captions Generated',
+          description: 'Captions have been generated for your video.',
+        });
+      };
+    } catch (error) {
+      console.error('Error generating captions:', error);
+      toast({
+        title: 'AI Error',
+        description: 'Could not generate captions.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoadingAi(false);
+    }
+  };
   
   const togglePreview = (track: MusicTrack) => {
     if (previewAudio) {
@@ -197,7 +243,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['adjustments', 'ai-video-edit', 'soundtrack', 'voiceover', 'enhancements'];
+  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['templates', 'adjustments', 'ai-video-edit', 'soundtrack', 'voiceover', 'captions', 'enhancements'];
 
   return (
     <Card className="h-full flex flex-col">
@@ -209,6 +255,36 @@ export function ToolsSidebar({
       </CardHeader>
       <CardContent className="flex-1 overflow-y-auto">
         <Accordion type="multiple" defaultValue={defaultOpen} className="w-full">
+          {fileType === 'video' && (
+            <AccordionItem value="templates">
+              <AccordionTrigger>Templates</AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <ScrollArea className="h-48">
+                  <div className="grid grid-cols-2 gap-2">
+                    {templates.map((template) => (
+                      <button 
+                        key={template.name} 
+                        className="relative group aspect-video rounded-md overflow-hidden"
+                        onClick={() => handleEnhancementFeature('Templates')}
+                      >
+                        <Image
+                          src={`https://placehold.co/300x200.png`}
+                          data-ai-hint={template.hint}
+                          alt={template.name}
+                          width={300}
+                          height={200}
+                          className="object-cover w-full h-full transition-transform group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <p className="text-white text-sm font-semibold">{template.name}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </AccordionContent>
+            </AccordionItem>
+          )}
           <AccordionItem value="adjustments">
             <AccordionTrigger>Basic Adjustments</AccordionTrigger>
             <AccordionContent className="space-y-6 pt-4">
@@ -383,6 +459,26 @@ export function ToolsSidebar({
                       <audio src={generatedVoiceover} controls className="w-full h-10" />
                        <Button variant="outline" size="sm" onClick={() => onVoiceoverGenerated(generatedVoiceover)}>Add</Button>
                     </div>
+                  )}
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="captions">
+                <AccordionTrigger>Auto-Captions</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                   <Button
+                    onClick={handleGenerateCaptions}
+                    disabled={isLoadingAi}
+                    className="w-full"
+                  >
+                    <Captions className="mr-2 h-4 w-4" />
+                    {isLoadingAi ? 'Generating...' : 'Generate Captions with AI'}
+                  </Button>
+                  {generatedCaptions && (
+                    <Textarea
+                      readOnly
+                      value={generatedCaptions}
+                      className="h-32"
+                    />
                   )}
                 </AccordionContent>
               </AccordionItem>
