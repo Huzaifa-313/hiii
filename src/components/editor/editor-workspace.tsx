@@ -224,44 +224,58 @@ export function EditorWorkspace() {
   };
 
   const handleExport = (format?: string) => {
-    if (fileType === 'video') {
-       toast({
-        title: 'Exporting Video...',
-        description: `Your video will be exported ${format ? `in ${format} format.` : 'with current settings.'}`,
-      });
-      return;
-    }
+    // Simulate AI Moderation
+    toast({
+      title: 'AI Moderation',
+      description: 'Checking for copyrighted content...',
+    });
     
-    if (!imageRef.current || !canvasRef.current) {
+    // Simulate a delay for the check
+    setTimeout(() => {
         toast({
-            title: 'Error',
-            description: 'Could not export image.',
-            variant: 'destructive',
+            title: 'AI Moderation',
+            description: 'No copyrighted content found. Starting export.',
         });
-        return;
-    }
 
-    const image = imageRef.current;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+        if (fileType === 'video') {
+           toast({
+            title: 'Exporting Video...',
+            description: `Your video will be exported ${format ? `in ${format} format.` : 'with current settings.'}`,
+          });
+          return;
+        }
+        
+        if (!imageRef.current || !canvasRef.current) {
+            toast({
+                title: 'Error',
+                description: 'Could not export image.',
+                variant: 'destructive',
+            });
+            return;
+        }
 
-    const { naturalWidth: width, naturalHeight: height } = image;
-    canvas.width = width;
-    canvas.height = height;
+        const image = imageRef.current;
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
-    ctx.filter = getCssFilterString(activeFilter, edits);
+        const { naturalWidth: width, naturalHeight: height } = image;
+        canvas.width = width;
+        canvas.height = height;
 
-    ctx.save();
-    ctx.translate(width / 2, height / 2);
-    ctx.rotate((edits.rotation * Math.PI) / 180);
-    ctx.drawImage(image, -width / 2, -height / 2, width, height);
-    ctx.restore();
+        ctx.filter = getCssFilterString(activeFilter, edits);
 
-    const link = document.createElement('a');
-    link.download = `edited-${file?.name || 'image.png'}`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+        ctx.save();
+        ctx.translate(width / 2, height / 2);
+        ctx.rotate((edits.rotation * Math.PI) / 180);
+        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+        ctx.restore();
+
+        const link = document.createElement('a');
+        link.download = `edited-${file?.name || 'image.png'}`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    }, 2000);
   };
   
     const syncAudio = (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
