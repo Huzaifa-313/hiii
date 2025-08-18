@@ -33,6 +33,10 @@ import {
   ScanFace,
   PersonStanding,
   TrendingUp,
+  Clapperboard,
+  Layers,
+  SparklesIcon,
+  Wind,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -495,6 +499,20 @@ export function ToolsSidebar({
                   )}
                 </AccordionContent>
               </AccordionItem>
+               <AccordionItem value="ai-script-generator">
+                <AccordionTrigger>AI Script Generator</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                    <Textarea 
+                      placeholder="e.g., 'a 30-second video script for a new tech gadget'"
+                    />
+                    <Button 
+                      onClick={() => handleEnhancementFeature('AI Script Generation')}
+                      className="w-full">
+                      <SparklesIcon className="mr-2 h-4 w-4" />
+                      Generate Script
+                      </Button>
+                </AccordionContent>
+              </AccordionItem>
             </>
           )}
            <AccordionItem value="enhancements">
@@ -542,11 +560,20 @@ export function ToolsSidebar({
                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Style Transfer')}>
                     <Palette className="h-4 w-4" /> AI Style Transfer
                   </Button>
+                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AR Filters')}>
+                    <Sparkle className="h-4 w-4" /> AR Filters
+                  </Button>
                   <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Tracking')}>
                     <ScanFace className="h-4 w-4" /> Object Tracking
                   </Button>
                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Green Screen')}>
                     <PersonStanding className="h-4 w-4" /> Green Screen
+                  </Button>
+                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Batch Processing')}>
+                    <Layers className="h-4 w-4" /> Batch Processing
+                  </Button>
+                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Silence Remover')}>
+                    <Wind className="h-4 w-4" /> Silence Remover
                   </Button>
                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Trend Analyzer')}>
                     <TrendingUp className="h-4 w-4" /> Trend Analyzer
