@@ -44,7 +44,12 @@ import {
   Aperture,
   Hash,
   History,
-  Undo2
+  Undo2,
+  Gauge,
+  FastForward,
+  Rewind,
+  Play,
+  Baseline
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -433,6 +438,34 @@ export function ToolsSidebar({
                       </Button>
                 </AccordionContent>
               </AccordionItem>
+              <AccordionItem value="speed-control">
+                <AccordionTrigger>Speed Control</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <div className="space-y-2">
+                    <Label>Presets</Label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <Button variant="outline" onClick={() => handleEnhancementFeature('Slow-Mo')}>
+                        <Rewind className="mr-2" /> 0.5x
+                      </Button>
+                      <Button variant="outline" onClick={() => handleEnhancementFeature('Normal Speed')}>
+                        <Play className="mr-2" /> 1x
+                      </Button>
+                      <Button variant="outline" onClick={() => handleEnhancementFeature('Fast-Forward')}>
+                        <FastForward className="mr-2" /> 2x
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Custom Curve</Label>
+                    <button
+                      className="w-full h-24 rounded-md border border-dashed flex items-center justify-center text-muted-foreground hover:border-primary transition-colors"
+                      onClick={() => handleEnhancementFeature('Custom Speed Curve')}
+                    >
+                      <Baseline className="mr-2"/> Click to edit curve
+                    </button>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
                <AccordionItem value="soundtrack">
                 <AccordionTrigger>Smart Soundtrack</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
@@ -550,16 +583,24 @@ export function ToolsSidebar({
               <AccordionItem value="color-grading">
                 <AccordionTrigger>Color Grading (LUTs)</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => handleEnhancementFeature('LUT Import')}
-                  >
-                    <Upload className="mr-2 h-4 w-4" /> Import LUT File
-                  </Button>
-                  <p className="text-xs text-muted-foreground text-center">
-                    Import .cube files to apply professional color grades.
-                  </p>
+                  <div className="space-y-2">
+                    <Button
+                      className="w-full"
+                      onClick={() => handleEnhancementFeature('AI Color Match')}
+                    >
+                      <Palette className="mr-2 h-4 w-4" /> 1-Click AI Color Match
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => handleEnhancementFeature('LUT Import')}
+                    >
+                      <Upload className="mr-2 h-4 w-4" /> Import LUT File
+                    </Button>
+                    <p className="text-xs text-muted-foreground text-center">
+                      Import .cube files to apply professional color grades.
+                    </p>
+                  </div>
                 </AccordionContent>
               </AccordionItem>
 
