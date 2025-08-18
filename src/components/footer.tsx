@@ -16,6 +16,13 @@ export function Footer() {
     });
   };
 
+  const handleGpuToggle = (isChecked: boolean) => {
+    toast({
+      title: 'GPU Acceleration',
+      description: `Hardware acceleration has been ${isChecked ? 'enabled' : 'disabled'}.`,
+    });
+  };
+
   return (
     <footer className="border-t">
       <div className="container mx-auto py-6 px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
@@ -23,6 +30,10 @@ export function Footer() {
           © {new Date().getFullYear()} EditAI Express. All rights reserved.
         </p>
         <div className="flex items-center gap-4">
+           <div className="flex items-center space-x-2">
+            <Switch id="gpu-acceleration" onCheckedChange={handleGpuToggle} />
+            <Label htmlFor="gpu-acceleration">GPU Acceleration</Label>
+          </div>
           <div className="flex items-center space-x-2">
             <Switch id="data-saver" onCheckedChange={handleDataSaverToggle} />
             <Label htmlFor="data-saver">Data Saver</Label>
