@@ -59,6 +59,7 @@ import {
   Magnet,
   CameraOff,
   Bot,
+  Eraser,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -300,7 +301,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['templates', 'adjustments', 'ai-assistant', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai', 'history'];
+  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements', 'advanced-ai'] : ['templates', 'adjustments', 'ai-assistant', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai', 'history'];
 
   return (
     <>
@@ -820,6 +821,14 @@ export function ToolsSidebar({
            <AccordionItem value="enhancements">
               <AccordionTrigger>AI Enhancer</AccordionTrigger>
               <AccordionContent className="space-y-6 pt-4">
+                {fileType === 'image' && (
+                  <Button
+                    className="w-full"
+                    onClick={() => handleEnhancementFeature('1-Click AI Enhance')}
+                  >
+                    <Sparkles className="mr-2 h-4 w-4" /> 1-Click AI Enhance
+                  </Button>
+                )}
                 <div>
                   <Label className="mb-2 block">Resolution Upscale (Pro)</Label>
                   <RadioGroup defaultValue="none" onValueChange={(value) => {
@@ -871,40 +880,49 @@ export function ToolsSidebar({
                 </div>
               </AccordionContent>
             </AccordionItem>
+            <AccordionItem value="advanced-ai">
+                <AccordionTrigger>Advanced AI Tools</AccordionTrigger>
+                <AccordionContent className="space-y-2 pt-4">
+                  {fileType === 'image' && (
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Eraser')}>
+                        <Eraser className="h-4 w-4" /> Object Eraser
+                      </Button>
+                  )}
+                  {fileType === 'video' && (
+                    <>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Style Transfer')}>
+                        <Palette className="h-4 w-4" /> AI Style Transfer
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AR Filters')}>
+                        <Sparkle className="h-4 w-4" /> AR Filters
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Tracking')}>
+                        <ScanFace className="h-4 w-4" /> Object Tracking
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Green Screen')}>
+                        <PersonStanding className="h-4 w-4" /> Green Screen
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Portrait Mode (Bokeh)')}>
+                        <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Batch Processing')}>
+                        <Layers className="h-4 w-4" /> Batch Processing
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Silence Remover')}>
+                        <Wind className="h-4 w-4" /> Silence Remover
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Trend Analyzer')}>
+                        <TrendingUp className="h-4 w-4" /> Trend Analyzer
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Smart Audio Sync')}>
+                        <Magnet className="h-4 w-4" /> Smart Audio Sync
+                      </Button>
+                    </>
+                  )}
+                </AccordionContent>
+              </AccordionItem>
              {fileType === 'video' && (
               <>
-                <AccordionItem value="advanced-ai">
-                  <AccordionTrigger>Advanced AI Tools</AccordionTrigger>
-                  <AccordionContent className="space-y-2 pt-4">
-                     <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Style Transfer')}>
-                      <Palette className="h-4 w-4" /> AI Style Transfer
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AR Filters')}>
-                      <Sparkle className="h-4 w-4" /> AR Filters
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Tracking')}>
-                      <ScanFace className="h-4 w-4" /> Object Tracking
-                    </Button>
-                     <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Green Screen')}>
-                      <PersonStanding className="h-4 w-4" /> Green Screen
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Portrait Mode (Bokeh)')}>
-                      <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Batch Processing')}>
-                      <Layers className="h-4 w-4" /> Batch Processing
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Silence Remover')}>
-                      <Wind className="h-4 w-4" /> Silence Remover
-                    </Button>
-                     <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Trend Analyzer')}>
-                      <TrendingUp className="h-4 w-4" /> Trend Analyzer
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Smart Audio Sync')}>
-                      <Magnet className="h-4 w-4" /> Smart Audio Sync
-                    </Button>
-                  </AccordionContent>
-                </AccordionItem>
                 <AccordionItem value="history">
                     <AccordionTrigger>Edit History</AccordionTrigger>
                     <AccordionContent className="space-y-2 pt-4">
