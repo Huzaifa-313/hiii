@@ -1,3 +1,4 @@
+
 'use client';
 import { Dispatch, SetStateAction, useState, useEffect, useCallback } from 'react';
 import {
@@ -65,6 +66,7 @@ import {
   Replace,
   GalleryHorizontalEnd,
   PaintBucket,
+  Brush,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -911,8 +913,11 @@ export function ToolsSidebar({
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Panorama Fix')}>
                         <GalleryHorizontalEnd className="h-4 w-4" /> AI Panorama Fix
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Colorize B&amp;W')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Colorize B&W')}>
                         <PaintBucket className="h-4 w-4" /> AI Colorize B&amp;W
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Masking Brush')}>
+                        <Brush className="h-4 w-4" /> AI Masking Brush (Pro)
                       </Button>
                     </>
                   )}
