@@ -55,6 +55,7 @@ import {
   Mic,
   Clapperboard,
   Type,
+  Shuffle,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -469,6 +470,33 @@ export function ToolsSidebar({
                     >
                       <Baseline className="mr-2"/> Click to edit curve
                     </button>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="transitions">
+                <AccordionTrigger>Transitions</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Button
+                    onClick={() => handleEnhancementFeature('AI Suggest Transitions')}
+                    disabled={isLoadingAi}
+                    className="w-full"
+                  >
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    {isLoadingAi ? 'Analyzing...' : 'AI Suggest Transitions'}
+                  </Button>
+                  <div className="grid grid-cols-3 gap-2 pt-2">
+                     <Button variant="outline" className="flex-col h-16" onClick={() => handleEnhancementFeature('Fade Transition')}>
+                        <Shuffle className="h-6 w-6" />
+                        <span className="text-xs">Fade</span>
+                     </Button>
+                     <Button variant="outline" className="flex-col h-16" onClick={() => handleEnhancementFeature('Wipe Transition')}>
+                        <Shuffle className="h-6 w-6" />
+                        <span className="text-xs">Wipe</span>
+                     </Button>
+                     <Button variant="outline" className="flex-col h-16" onClick={() => handleEnhancementFeature('Zoom Transition')}>
+                        <Shuffle className="h-6 w-6" />
+                        <span className="text-xs">Zoom</span>
+                     </Button>
                   </div>
                 </AccordionContent>
               </AccordionItem>
