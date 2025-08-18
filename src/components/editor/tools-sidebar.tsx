@@ -100,6 +100,7 @@ type ToolsSidebarProps = {
 const templates = [
     { name: 'Meme Special', hint: 'funny meme' },
     { name: 'Vlog Day', hint: 'travel vlog' },
+    { name: 'Tutorial Creator', hint: 'software tutorial' },
     { name: 'Cinematic Intro', hint: 'cinematic landscape' },
     { name: 'Product Showcase', hint: 'product photo' },
     { name: 'Gaming Highlights', hint: 'video game' },
