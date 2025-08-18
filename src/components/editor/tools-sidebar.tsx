@@ -58,6 +58,7 @@ import {
   Shuffle,
   Magnet,
   CameraOff,
+  Bot,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -712,6 +713,18 @@ export function ToolsSidebar({
                        </Button>
                     </>
                   )}
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="b-roll">
+                <AccordionTrigger>AI-Generated B-Roll</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Button
+                    onClick={() => handleEnhancementFeature('Generate B-Roll')}
+                    className="w-full"
+                  >
+                    <Bot className="mr-2 h-4 w-4" />
+                    Generate B-Roll Suggestions
+                  </Button>
                 </AccordionContent>
               </AccordionItem>
                <AccordionItem value="auto-hashtags">
