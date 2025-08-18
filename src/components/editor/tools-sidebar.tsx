@@ -49,7 +49,9 @@ import {
   FastForward,
   Rewind,
   Play,
-  Baseline
+  Baseline,
+  Volume2,
+  Waveform,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -532,6 +534,34 @@ export function ToolsSidebar({
                        <Button variant="outline" size="sm" onClick={() => onVoiceoverGenerated(generatedVoiceover)}>Add</Button>
                     </div>
                   )}
+                   <div className="space-y-3 pt-4 border-t">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="auto-ducking" className="flex items-center gap-2">
+                        <Volume2 className="h-4 w-4" /> Auto-ducking
+                      </Label>
+                      <Switch id="auto-ducking" onCheckedChange={() => handleEnhancementFeature('Auto-ducking')} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="ducking-threshold">Threshold</Label>
+                      <Slider
+                        id="ducking-threshold"
+                        defaultValue={[50]}
+                        onValueChange={() => handleEnhancementFeature('Auto-ducking threshold')}
+                      />
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="audio-visualizer">
+                <AccordionTrigger>Audio Visualizer</AccordionTrigger>
+                <AccordionContent className="pt-4">
+                    <Button 
+                      className="w-full" 
+                      variant="outline"
+                      onClick={() => handleEnhancementFeature('Audio Visualizer')}
+                    >
+                      <Waveform className="mr-2 h-4 w-4" /> Add Beat-Synced Waveform
+                    </Button>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="captions">
