@@ -57,6 +57,7 @@ import {
   Type,
   Shuffle,
   Magnet,
+  CameraOff,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -842,6 +843,12 @@ export function ToolsSidebar({
                     <Moon className="h-4 w-4" /> Low Light Optimizer
                   </Label>
                   <Switch id="low-light" onCheckedChange={() => handleEnhancementFeature('Low Light Optimizer')} />
+                </div>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="stabilize" className="flex items-center gap-2">
+                    <CameraOff className="h-4 w-4" /> Stabilize Footage
+                  </Label>
+                  <Switch id="stabilize" onCheckedChange={() => handleEnhancementFeature('Stabilize Footage')} />
                 </div>
                 <div className="flex items-center justify-between">
                   <Label htmlFor="color-correction" className="flex items-center gap-2">
