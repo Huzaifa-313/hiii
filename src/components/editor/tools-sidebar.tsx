@@ -28,15 +28,17 @@ import {
   Sparkle,
   AudioLines,
   Captions,
-  LayoutGrid,
   Palette,
   ScanFace,
   PersonStanding,
   TrendingUp,
-  Clapperboard,
   Layers,
   SparklesIcon,
   Wind,
+  Upload,
+  Camera,
+  BookOpen,
+  Laugh,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -511,6 +513,60 @@ export function ToolsSidebar({
                       <SparklesIcon className="mr-2 h-4 w-4" />
                       Generate Script
                       </Button>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="color-grading">
+                <AccordionTrigger>Color Grading (LUTs)</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => handleEnhancementFeature('LUT Import')}
+                  >
+                    <Upload className="mr-2 h-4 w-4" /> Import LUT File
+                  </Button>
+                  <p className="text-xs text-muted-foreground text-center">
+                    Import .cube files to apply professional color grades.
+                  </p>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="meme-generator">
+                <AccordionTrigger>Meme Generator</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => handleEnhancementFeature('Meme Generator')}
+                  >
+                    <Laugh className="mr-2 h-4 w-4" /> Browse Meme Templates
+                  </Button>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="content-repurposing">
+                <AccordionTrigger>Content Repurposing</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => handleEnhancementFeature('Video to Blog Post')}
+                  >
+                    <BookOpen className="mr-2 h-4 w-4" /> Create Blog Post from Video
+                  </Button>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="reaction-creator">
+                <AccordionTrigger>Reaction Video Maker</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => handleEnhancementFeature('Reaction Creator')}
+                  >
+                    <Camera className="mr-2 h-4 w-4" /> Record Reaction
+                  </Button>
                 </AccordionContent>
               </AccordionItem>
             </>
