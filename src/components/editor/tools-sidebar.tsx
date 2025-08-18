@@ -43,6 +43,8 @@ import {
   Moon,
   Aperture,
   Hash,
+  History,
+  Undo2
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -98,6 +100,14 @@ const templates = [
     { name: 'Event Recap', hint: 'party concert' },
     { name: 'Minimalist Quote', hint: 'inspirational quote' },
     { name: 'Glitch Effect', hint: 'abstract glitch' },
+];
+
+const mockHistory = [
+    { id: 1, action: 'Trim Clip', type: 'video', hint: 'video trim' },
+    { id: 2, action: 'Add "Sunrise" Music', type: 'audio', hint: 'music audio' },
+    { id: 3, action: 'Apply "Neon" Filter', type: 'effect', hint: 'neon filter' },
+    { id: 4, action: 'Increase Brightness', type: 'adjustment', hint: 'brightness adjustment' },
+    { id: 5, action: 'Add Title Text', type: 'text', hint: 'title text' },
 ];
 
 export function ToolsSidebar({
@@ -266,7 +276,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['templates', 'adjustments', 'ai-video-edit', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai'];
+  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['templates', 'adjustments', 'ai-video-edit', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai', 'history'];
 
   return (
     <Card className="h-full flex flex-col">
@@ -638,35 +648,67 @@ export function ToolsSidebar({
               </AccordionContent>
             </AccordionItem>
              {fileType === 'video' && (
-              <AccordionItem value="advanced-ai">
-                <AccordionTrigger>Advanced AI Tools</AccordionTrigger>
-                <AccordionContent className="space-y-2 pt-4">
-                   <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Style Transfer')}>
-                    <Palette className="h-4 w-4" /> AI Style Transfer
-                  </Button>
-                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AR Filters')}>
-                    <Sparkle className="h-4 w-4" /> AR Filters
-                  </Button>
-                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Tracking')}>
-                    <ScanFace className="h-4 w-4" /> Object Tracking
-                  </Button>
-                   <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Green Screen')}>
-                    <PersonStanding className="h-4 w-4" /> Green Screen
-                  </Button>
-                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Portrait Mode (Bokeh)')}>
-                    <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
-                  </Button>
-                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Batch Processing')}>
-                    <Layers className="h-4 w-4" /> Batch Processing
-                  </Button>
-                  <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Silence Remover')}>
-                    <Wind className="h-4 w-4" /> Silence Remover
-                  </Button>
-                   <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Trend Analyzer')}>
-                    <TrendingUp className="h-4 w-4" /> Trend Analyzer
-                  </Button>
-                </AccordionContent>
-              </AccordionItem>
+              <>
+                <AccordionItem value="advanced-ai">
+                  <AccordionTrigger>Advanced AI Tools</AccordionTrigger>
+                  <AccordionContent className="space-y-2 pt-4">
+                     <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Style Transfer')}>
+                      <Palette className="h-4 w-4" /> AI Style Transfer
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AR Filters')}>
+                      <Sparkle className="h-4 w-4" /> AR Filters
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Tracking')}>
+                      <ScanFace className="h-4 w-4" /> Object Tracking
+                    </Button>
+                     <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Green Screen')}>
+                      <PersonStanding className="h-4 w-4" /> Green Screen
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Portrait Mode (Bokeh)')}>
+                      <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Batch Processing')}>
+                      <Layers className="h-4 w-4" /> Batch Processing
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Silence Remover')}>
+                      <Wind className="h-4 w-4" /> Silence Remover
+                    </Button>
+                     <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Trend Analyzer')}>
+                      <TrendingUp className="h-4 w-4" /> Trend Analyzer
+                    </Button>
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="history">
+                    <AccordionTrigger>Edit History</AccordionTrigger>
+                    <AccordionContent className="space-y-2 pt-4">
+                        <ScrollArea className="h-48">
+                            <div className="space-y-1">
+                                {mockHistory.slice().reverse().map(item => (
+                                    <button 
+                                        key={item.id}
+                                        className="w-full flex items-center gap-2 p-2 rounded-md hover:bg-secondary text-left"
+                                        onClick={() => handleEnhancementFeature('Undo/Redo')}
+                                    >
+                                        <Image
+                                          src={`https://placehold.co/40x40.png`}
+                                          data-ai-hint={item.hint}
+                                          alt={item.action}
+                                          width={40}
+                                          height={40}
+                                          className="rounded"
+                                        />
+                                        <div className="flex-1">
+                                            <p className="text-sm font-medium">{item.action}</p>
+                                            <p className="text-xs text-muted-foreground capitalize">{item.type} change</p>
+                                        </div>
+                                        <Undo2 className="h-4 w-4 text-muted-foreground" />
+                                    </button>
+                                ))}
+                            </div>
+                        </ScrollArea>
+                    </AccordionContent>
+                </AccordionItem>
+              </>
             )}
         </Accordion>
       </CardContent>
@@ -678,3 +720,5 @@ export function ToolsSidebar({
     </Card>
   );
 }
+
+    

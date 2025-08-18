@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { UploadZone } from './upload-zone';
 import { ToolsSidebar } from './tools-sidebar';
 import { Button } from '../ui/button';
-import { Download, Share2, SplitSquareHorizontal } from 'lucide-react';
+import { Download, Share2, SplitSquareHorizontal, MoreVertical, Wand2, Unlink, PlusSquare } from 'lucide-react';
 import type { Edits } from './tools-sidebar';
 import type { MusicTrack } from '@/services/music-library';
 import {
@@ -228,6 +228,14 @@ export function EditorWorkspace() {
     }
     return filterString;
   };
+  
+  const handleFeatureClick = (featureName: string) => {
+    toast({
+      title: 'Coming Soon!',
+      description: `${featureName} is currently in development.`,
+    });
+  };
+
 
   const handleExport = (format?: string) => {
     // Simulate AI Moderation
@@ -359,6 +367,26 @@ export function EditorWorkspace() {
             >
                 <SplitSquareHorizontal className="h-4 w-4" />
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Clip Actions</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleFeatureClick('AI Enhance Clip')}>
+                  <Wand2 className="mr-2 h-4 w-4" /> AI Enhance Clip
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleFeatureClick('Detach Audio')}>
+                  <Unlink className="mr-2 h-4 w-4" /> Detach Audio
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleFeatureClick('Add to Template Library')}>
+                  <PlusSquare className="mr-2 h-4 w-4" /> Add to Template Library
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button
               variant="outline"
               onClick={() =>
@@ -383,6 +411,7 @@ export function EditorWorkspace() {
                   TikTok/Reels (9:16)
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => handleExport('Instagram Post (1:1)')}>
+
                   Instagram Post (1:1)
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -445,3 +474,5 @@ export function EditorWorkspace() {
     </div>
   );
 }
+
+    
