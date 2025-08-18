@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { UploadZone } from './upload-zone';
 import { ToolsSidebar } from './tools-sidebar';
 import { Button } from '../ui/button';
-import { Download, Share2, SplitSquareHorizontal, MoreVertical, Wand2, Unlink, PlusSquare, View } from 'lucide-react';
+import { Download, Share2, SplitSquareHorizontal, MoreVertical, Wand2, Unlink, PlusSquare, View, Hand } from 'lucide-react';
 import type { Edits } from './tools-sidebar';
 import type { MusicTrack } from '@/services/music-library';
 import {
@@ -291,7 +291,7 @@ export function EditorWorkspace() {
           ctx.save();
           ctx.translate(width / 2, height / 2);
           ctx.rotate((edits.rotation * Math.PI) / 180);
-          ctx.drawImage(image, -width / 2, -height / 2, width, height);
+          ctx.drawImage(image, -width / 2, -width / 2, width, height);
           ctx.restore();
 
           const link = document.createElement('a');
@@ -370,6 +370,14 @@ export function EditorWorkspace() {
       <div className="lg:col-span-2 flex flex-col h-full">
         <div className="bg-card p-4 rounded-lg flex flex-col items-center justify-center relative flex-1 min-h-[300px] lg:min-h-0">
           <div className="absolute top-4 right-4 z-10 flex gap-2">
+             <Button
+                variant="outline"
+                size="icon"
+                onClick={() => handleFeatureClick('One-Handed Mode')}
+                className="md:hidden"
+            >
+                <Hand className="h-4 w-4" />
+            </Button>
             <Button
                 variant={showSplitView ? "secondary" : "outline"}
                 size="icon"
