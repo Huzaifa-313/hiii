@@ -25,6 +25,7 @@ import {
   Paintbrush,
   Film,
   Sparkle,
+  AudioLines,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -35,6 +36,7 @@ import { searchMusic, type MusicTrack } from '@/services/music-library';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Switch } from '../ui/switch';
+import { generateSpeech } from '@/ai/flows/tts-flow';
 
 export type Edits = {
   brightness: number;
@@ -57,6 +59,7 @@ type ToolsSidebarProps = {
   onAiVideoEdit: (prompt: string) => void;
   onMusicSelect: (track: MusicTrack | null) => void;
   activeMusicTrack: MusicTrack | null;
+  onVoiceoverGenerated: (audioDataUri: string | null) => void;
 };
 
 export function ToolsSidebar({
@@ -73,11 +76,15 @@ export function ToolsSidebar({
   onAiVideoEdit,
   onMusicSelect,
   activeMusicTrack,
+  onVoiceoverGenerated,
 }: ToolsSidebarProps) {
   const [aiPrompt, setAiPrompt] = useState('');
   const [musicSearch, setMusicSearch] = useState('');
   const [musicResults, setMusicResults] = useState<MusicTrack[]>([]);
   const [aiMusicSuggestion, setAiMusicSuggestion] = useState<string | null>(null);
+  const [voiceoverText, setVoiceoverText] = useState('');
+  const [generatedVoiceover, setGeneratedVoiceover] = useState<string | null>(null);
+
   const { toast } = useToast();
   
   const [previewAudio, setPreviewAudio] = useState<HTMLAudioElement | null>(null);
@@ -144,6 +151,30 @@ export function ToolsSidebar({
       setIsLoadingAi(false);
     }
   };
+
+  const handleGenerateVoiceover = async () => {
+    if (!voiceoverText) return;
+    setIsLoadingAi(true);
+    setGeneratedVoiceover(null);
+    onVoiceoverGenerated(null);
+    try {
+      const { audioDataUri } = await generateSpeech({ text: voiceoverText });
+      setGeneratedVoiceover(audioDataUri);
+      toast({
+        title: 'Voiceover Generated',
+        description: 'Your voiceover is ready to be added to the video.',
+      });
+    } catch (error) {
+      console.error('Error generating voiceover:', error);
+      toast({
+        title: 'AI Error',
+        description: 'Could not generate the voiceover.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoadingAi(false);
+    }
+  };
   
   const togglePreview = (track: MusicTrack) => {
     if (previewAudio) {
@@ -166,7 +197,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['adjustments', 'ai-video-edit', 'soundtrack', 'enhancements'];
+  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements'] : ['adjustments', 'ai-video-edit', 'soundtrack', 'voiceover', 'enhancements'];
 
   return (
     <Card className="h-full flex flex-col">
@@ -329,6 +360,30 @@ export function ToolsSidebar({
                     ))}
                     </div>
                   </ScrollArea>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="voiceover">
+                <AccordionTrigger>AI Voiceover</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Textarea
+                    placeholder="Type the text for your voiceover here..."
+                    value={voiceoverText}
+                    onChange={(e) => setVoiceoverText(e.target.value)}
+                  />
+                  <Button
+                    onClick={handleGenerateVoiceover}
+                    disabled={isLoadingAi || !voiceoverText}
+                    className="w-full"
+                  >
+                    <AudioLines className="mr-2 h-4 w-4" />
+                    {isLoadingAi ? 'Generating...' : 'Generate Voiceover'}
+                  </Button>
+                  {generatedVoiceover && (
+                    <div className="flex items-center justify-between p-2 rounded-md bg-secondary">
+                      <audio src={generatedVoiceover} controls className="w-full h-10" />
+                       <Button variant="outline" size="sm" onClick={() => onVoiceoverGenerated(generatedVoiceover)}>Add</Button>
+                    </div>
+                  )}
                 </AccordionContent>
               </AccordionItem>
             </>

@@ -37,11 +37,13 @@ export function EditorWorkspace() {
   });
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [musicTrack, setMusicTrack] = useState<MusicTrack | null>(null);
+  const [voiceoverTrack, setVoiceoverTrack] = useState<string | null>(null);
 
 
   const imageRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const musicAudioRef = useRef<HTMLAudioElement>(null);
+  const voiceoverAudioRef = useRef<HTMLAudioElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const resetState = () => {
@@ -58,22 +60,39 @@ export function EditorWorkspace() {
     });
     setActiveFilter(null);
     setMusicTrack(null);
+    setVoiceoverTrack(null);
   };
   
   const handleMusicSelect = (track: MusicTrack | null) => {
     setMusicTrack(track);
-    if (audioRef.current && videoRef.current) {
+    if (musicAudioRef.current && videoRef.current) {
         if (track) {
-            audioRef.current.src = track.url;
+            musicAudioRef.current.src = track.url;
             if (!videoRef.current.paused) {
-                audioRef.current.play();
+                musicAudioRef.current.play();
             }
         } else {
-            audioRef.current.pause();
-            audioRef.current.src = '';
+            musicAudioRef.current.pause();
+            musicAudioRef.current.src = '';
         }
     }
   }
+
+  const handleVoiceoverGenerated = (audioDataUri: string | null) => {
+    setVoiceoverTrack(audioDataUri);
+    if (voiceoverAudioRef.current && videoRef.current) {
+      if (audioDataUri) {
+        voiceoverAudioRef.current.src = audioDataUri;
+        if (!videoRef.current.paused) {
+          voiceoverAudioRef.current.play();
+        }
+      } else {
+        voiceoverAudioRef.current.pause();
+        voiceoverAudioRef.current.src = '';
+      }
+    }
+  };
+
 
   const handleFileChange = useCallback(
     async (uploadedFile: File | null) => {
@@ -246,16 +265,17 @@ export function EditorWorkspace() {
   };
   
     const syncAudio = (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
-        if (!audioRef.current) return;
         const video = e.currentTarget;
-        const audio = audioRef.current;
 
-        if (video.paused && !audio.paused) {
-            audio.pause();
-        } else if (!video.paused && audio.paused) {
-            audio.play();
-        }
-        audio.currentTime = video.currentTime;
+        [musicAudioRef.current, voiceoverAudioRef.current].forEach(audio => {
+            if (!audio) return;
+            if (video.paused && !audio.paused) {
+                audio.pause();
+            } else if (!video.paused && audio.paused) {
+                audio.play();
+            }
+            audio.currentTime = video.currentTime;
+        });
     };
 
   if (!filePreviewUrl) {
@@ -270,7 +290,18 @@ export function EditorWorkspace() {
   return (
     <div className="grid lg:grid-cols-3 gap-8 h-full">
       <div className="lg:col-span-2 bg-card p-4 rounded-lg flex flex-col items-center justify-center relative min-h-[300px] lg:min-h-0">
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-4 right-4 z-10 flex gap-2">
+           <Button
+            variant="outline"
+            onClick={() =>
+              toast({
+                title: 'Coming Soon!',
+                description: 'Collaborative editing is in development.',
+              })
+            }
+          >
+            <Share2 className="mr-2 h-4 w-4" /> Share
+          </Button>
            <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button>
@@ -317,12 +348,13 @@ export function EditorWorkspace() {
               controls
               autoPlay
               loop
-              muted={!!musicTrack}
+              muted={!!musicTrack || !!voiceoverTrack}
               onPlay={syncAudio}
               onPause={syncAudio}
               onSeeked={syncAudio}
             />
-            {musicTrack && <audio ref={audioRef} loop />}
+            {musicTrack && <audio ref={musicAudioRef} loop />}
+            {voiceoverTrack && <audio ref={voiceoverAudioRef} />}
             </>
           )}
         </div>
@@ -342,6 +374,7 @@ export function EditorWorkspace() {
           onAiVideoEdit={handleAiVideoEdit}
           onMusicSelect={handleMusicSelect}
           activeMusicTrack={musicTrack}
+          onVoiceoverGenerated={handleVoiceoverGenerated}
           onNewFile={() => {
             const fileInput = document.createElement('input');
             fileInput.type = 'file';
