@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 import { Button } from './ui/button';
@@ -28,6 +29,12 @@ export function Header() {
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Pricing
+          </Link>
+          <Link
+            href="/referral"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Referral
           </Link>
         </nav>
         <div className="flex items-center gap-4">
