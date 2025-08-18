@@ -52,6 +52,8 @@ import {
   Baseline,
   Volume2,
   Waveform,
+  Mic,
+  Clapperboard,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -65,6 +67,7 @@ import { Switch } from '../ui/switch';
 import { generateSpeech } from '@/ai/flows/tts-flow';
 import { generateCaptions } from '@/ai/flows/auto-captions-flow';
 import Image from 'next/image';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 export type Edits = {
   brightness: number;
@@ -520,6 +523,20 @@ export function ToolsSidebar({
                     value={voiceoverText}
                     onChange={(e) => setVoiceoverText(e.target.value)}
                   />
+                  <div className="space-y-2">
+                     <Label>AI Voice</Label>
+                     <Select defaultValue="algenib" onValueChange={() => handleEnhancementFeature('AI Voice Selection')}>
+                       <SelectTrigger>
+                         <SelectValue placeholder="Select a voice" />
+                       </SelectTrigger>
+                       <SelectContent>
+                         <SelectItem value="algenib">Algenib (Male)</SelectItem>
+                         <SelectItem value="achernar">Achernar (Female)</SelectItem>
+                         <SelectItem value="sirius">Sirius (Male)</SelectItem>
+                         <SelectItem value="procyon">Procyon (Female)</SelectItem>
+                       </SelectContent>
+                     </Select>
+                  </div>
                   <Button
                     onClick={handleGenerateVoiceover}
                     disabled={isLoadingAi || !voiceoverText}
@@ -550,6 +567,43 @@ export function ToolsSidebar({
                       />
                     </div>
                   </div>
+                   <div className="space-y-3 pt-4 border-t">
+                    <Label>AI Voice Cleaner</Label>
+                     <div className="flex items-center justify-between">
+                      <Label htmlFor="remove-noise" className="font-normal flex items-center gap-2">
+                        <Wind className="h-4 w-4" /> Remove Background Noise
+                      </Label>
+                      <Switch id="remove-noise" onCheckedChange={() => handleEnhancementFeature('Remove Background Noise')} />
+                    </div>
+                     <div className="flex items-center justify-between">
+                      <Label htmlFor="voice-enhancer" className="font-normal flex items-center gap-2">
+                        <Sparkles className="h-4 w-4" /> Voice Enhancer
+                      </Label>
+                      <Switch id="voice-enhancer" onCheckedChange={() => handleEnhancementFeature('Voice Enhancer')} />
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+               <AccordionItem value="voice-cloner">
+                <AccordionTrigger>AI Voice Cloner</AccordionTrigger>
+                <AccordionContent className="space-y-2 pt-4">
+                  <p className="text-sm text-muted-foreground">
+                    Create a realistic AI voice from an audio sample.
+                  </p>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => handleEnhancementFeature('Clone from Clip')}
+                  >
+                    <Clapperboard className="mr-2 h-4 w-4" /> Clone Voice from Clip
+                  </Button>
+                   <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => handleEnhancementFeature('Upload to Clone')}
+                  >
+                    <Upload className="mr-2 h-4 w-4" /> Upload Audio to Clone
+                  </Button>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="audio-visualizer">
