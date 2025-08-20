@@ -904,11 +904,14 @@ export function ToolsSidebar({
                        <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Auto-Crop')}>
                         <Crop className="h-4 w-4" /> AI Auto-Crop
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Style Transfer')}>
-                        <Palette className="h-4 w-4" /> AI Style Transfer
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Portrait Mode (Bokeh)')}>
+                        <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
                       </Button>
                        <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Face Swap')}>
                         <Replace className="h-4 w-4" /> Face Swap
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Style Transfer')}>
+                        <Palette className="h-4 w-4" /> AI Style Transfer
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Colorize B&W')}>
                         <PaintBucket className="h-4 w-4" /> AI Colorize B&amp;W
