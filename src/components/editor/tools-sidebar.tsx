@@ -66,6 +66,7 @@ import {
   Video,
   Eye,
   Thermometer,
+  Scissors,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -166,6 +167,7 @@ export function ToolsSidebar({
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [proModalFeatureName, setProModalFeatureName] = useState('');
   const [stabilizationMode, setStabilizationMode] = useState('off');
+  const [isDuckingEnabled, setIsDuckingEnabled] = useState(false);
 
   const { toast } = useToast();
   
@@ -571,6 +573,21 @@ export function ToolsSidebar({
            <AccordionItem value="transform">
             <AccordionTrigger>Transform</AccordionTrigger>
             <AccordionContent className="space-y-6 pt-4">
+               {fileType === 'video' && (
+                <div className="space-y-4">
+                  <Button onClick={() => handleProFeatureClick('Smart Reframe')} className="w-full">
+                    <Sparkles className="mr-2 h-4 w-4" /> Smart Reframe
+                  </Button>
+                   <div className="space-y-2">
+                    <Label>Aspect Ratio</Label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <Button variant="outline" onClick={() => handleEnhancementFeature('9:16')}>9:16</Button>
+                      <Button variant="outline" onClick={() => handleEnhancementFeature('1:1')}>1:1</Button>
+                      <Button variant="outline" onClick={() => handleEnhancementFeature('16:9')}>16:9</Button>
+                    </div>
+                  </div>
+                </div>
+              )}
               <div className="space-y-3">
                 <Label htmlFor="rotation" className="flex items-center gap-2">
                   <RotateCw className="h-4 w-4" /> Rotation
@@ -733,6 +750,47 @@ export function ToolsSidebar({
                   </Button>
                 </AccordionContent>
               </AccordionItem>
+              <AccordionItem value="audio-mixer">
+                <AccordionTrigger>Audio Mixer</AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                   <div className="flex items-center justify-between">
+                    <Label htmlFor="ducking-switch" className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-primary" /> Duck Music for Voice
+                    </Label>
+                    <Switch
+                      id="ducking-switch"
+                      checked={isDuckingEnabled}
+                      onCheckedChange={setIsDuckingEnabled}
+                    />
+                   </div>
+                   {isDuckingEnabled && (
+                    <div className="space-y-6 pt-4 border-t">
+                       <div className="space-y-3">
+                        <Label htmlFor="sensitivity">Sensitivity</Label>
+                        <Slider
+                          id="sensitivity"
+                          min={0}
+                          max={100}
+                          step={1}
+                          defaultValue={[70]}
+                          onValueChange={() => handleEnhancementFeature('Ducking Sensitivity')}
+                        />
+                      </div>
+                      <div className="space-y-3">
+                        <Label htmlFor="duck-amount">Ducking Amount</Label>
+                        <Slider
+                          id="duck-amount"
+                          min={0}
+                          max={100}
+                          step={1}
+                          defaultValue={[50]}
+                          onValueChange={() => handleEnhancementFeature('Ducking Amount')}
+                        />
+                      </div>
+                    </div>
+                   )}
+                </AccordionContent>
+              </AccordionItem>
               <AccordionItem value="captions">
                 <AccordionTrigger>Captions</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
@@ -846,7 +904,7 @@ export function ToolsSidebar({
                         <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Silence Remover')}>
-                        <Wind className="h-4 w-4" /> Silence Remover
+                        <Scissors className="h-4 w-4" /> Silence Remover
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI B-Roll Generator')}>
                         <Bot className="h-4 w-4" /> AI B-Roll Generator
