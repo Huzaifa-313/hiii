@@ -39,6 +39,12 @@ export function EditorWorkspace() {
     contrast: 100,
     saturate: 100,
     rotation: 0,
+    highlights: 100,
+    shadows: 0,
+    whites: 100,
+    blacks: 0,
+    temperature: 50,
+    tint: 50,
   });
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [musicTrack, setMusicTrack] = useState<MusicTrack | null>(null);
@@ -70,6 +76,12 @@ export function EditorWorkspace() {
       contrast: 100,
       saturate: 100,
       rotation: 0,
+      highlights: 100,
+      shadows: 0,
+      whites: 100,
+      blacks: 0,
+      temperature: 50,
+      tint: 50,
     });
     setActiveFilter(null);
     setMusicTrack(null);

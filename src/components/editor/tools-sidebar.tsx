@@ -64,6 +64,8 @@ import {
   Save,
   SlidersHorizontal,
   Video,
+  Eye,
+  Thermometer,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -85,6 +87,12 @@ export type Edits = {
   contrast: number;
   saturate: number;
   rotation: number;
+  highlights: number;
+  shadows: number;
+  whites: number;
+  blacks: number;
+  temperature: number;
+  tint: number;
 };
 
 type ToolsSidebarProps = {
@@ -306,7 +314,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['magic-tools', 'adjustments', 'advanced-ai'] : ['magic-tools', 'adjustments', 'audio', 'advanced-ai', 'history'];
+  const defaultOpen = fileType === 'image' ? ['magic-tools', 'color', 'advanced-ai'] : ['magic-tools', 'color', 'audio', 'advanced-ai', 'history'];
 
   return (
     <>
@@ -424,18 +432,18 @@ export function ToolsSidebar({
               </AccordionContent>
             </AccordionItem>
           )}
-          <AccordionItem value="adjustments">
-            <AccordionTrigger>Adjustments</AccordionTrigger>
+          <AccordionItem value="color">
+            <AccordionTrigger>Color</AccordionTrigger>
             <AccordionContent className="space-y-6 pt-4">
-              <Button onClick={() => handleEnhancementFeature('Auto-Adjust')} className="w-full">
-                <Sparkles className="mr-2 h-4 w-4" /> Auto-Adjust
+              <Button onClick={() => handleEnhancementFeature('Magic Color')} className="w-full">
+                <Sparkles className="mr-2 h-4 w-4" /> Magic Color
               </Button>
               <div className="space-y-3">
                 <Label
                   htmlFor="brightness"
                   className="flex items-center gap-2"
                 >
-                  <Sun className="h-4 w-4" /> Brightness
+                  <Sun className="h-4 w-4" /> Exposure
                 </Label>
                 <Slider
                   id="brightness"
@@ -460,6 +468,58 @@ export function ToolsSidebar({
                 />
               </div>
               <div className="space-y-3">
+                <Label htmlFor="highlights" className="flex items-center gap-2">
+                  <Sun className="h-4 w-4" /> Highlights
+                </Label>
+                <Slider
+                  id="highlights"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[edits.highlights]}
+                  onValueChange={handleSliderChange('highlights')}
+                />
+              </div>
+              <div className="space-y-3">
+                <Label htmlFor="shadows" className="flex items-center gap-2">
+                  <Moon className="h-4 w-4" /> Shadows
+                </Label>
+                <Slider
+                  id="shadows"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[edits.shadows]}
+                  onValueChange={handleSliderChange('shadows')}
+                />
+              </div>
+               <div className="space-y-3">
+                <Label htmlFor="whites" className="flex items-center gap-2">
+                  <Sun className="h-4 w-4" /> Whites
+                </Label>
+                <Slider
+                  id="whites"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[edits.whites]}
+                  onValueChange={handleSliderChange('whites')}
+                />
+              </div>
+              <div className="space-y-3">
+                <Label htmlFor="blacks" className="flex items-center gap-2">
+                  <Moon className="h-4 w-4" /> Blacks
+                </Label>
+                <Slider
+                  id="blacks"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[edits.blacks]}
+                  onValueChange={handleSliderChange('blacks')}
+                />
+              </div>
+              <div className="space-y-3">
                 <Label htmlFor="saturate" className="flex items-center gap-2">
                   <Droplets className="h-4 w-4" /> Saturation
                 </Label>
@@ -473,6 +533,45 @@ export function ToolsSidebar({
                 />
               </div>
               <div className="space-y-3">
+                <Label htmlFor="temperature" className="flex items-center gap-2">
+                  <Thermometer className="h-4 w-4" /> Temperature
+                </Label>
+                <Slider
+                  id="temperature"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[edits.temperature]}
+                  onValueChange={handleSliderChange('temperature')}
+                />
+              </div>
+               <div className="space-y-3">
+                <Label htmlFor="tint" className="flex items-center gap-2">
+                  <Eye className="h-4 w-4" /> Tint
+                </Label>
+                <Slider
+                  id="tint"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[edits.tint]}
+                  onValueChange={handleSliderChange('tint')}
+                />
+              </div>
+              <div className="space-y-4 border-t pt-4">
+                <Button variant="outline" className="w-full" onClick={() => handleEnhancementFeature('Advanced Color Grading')}>
+                  <SlidersHorizontal className="mr-2 h-4 w-4" /> Advanced Color Grading (HSL)
+                </Button>
+                <Button variant="secondary" className="w-full" onClick={() => handleEnhancementFeature('Save as Preset')}>
+                  <Save className="mr-2 h-4 w-4" /> Save as Preset
+                </Button>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+           <AccordionItem value="transform">
+            <AccordionTrigger>Transform</AccordionTrigger>
+            <AccordionContent className="space-y-6 pt-4">
+              <div className="space-y-3">
                 <Label htmlFor="rotation" className="flex items-center gap-2">
                   <RotateCw className="h-4 w-4" /> Rotation
                 </Label>
@@ -484,14 +583,6 @@ export function ToolsSidebar({
                   value={[edits.rotation]}
                   onValueChange={handleSliderChange('rotation')}
                 />
-              </div>
-              <div className="space-y-4 border-t pt-4">
-                <Button variant="outline" className="w-full" onClick={() => handleEnhancementFeature('Advanced Color Grading')}>
-                  <SlidersHorizontal className="mr-2 h-4 w-4" /> Advanced Color Grading (HSL)
-                </Button>
-                <Button variant="secondary" className="w-full" onClick={() => handleEnhancementFeature('Save as Preset')}>
-                  <Save className="mr-2 h-4 w-4" /> Save as Preset
-                </Button>
               </div>
             </AccordionContent>
           </AccordionItem>
