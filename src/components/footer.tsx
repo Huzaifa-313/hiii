@@ -25,11 +25,11 @@ export function Footer() {
 
   return (
     <footer className="border-t">
-      <div className="container mx-auto py-6 px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div className="container mx-auto py-6 px-4 flex flex-col sm:flex-row justify-between items-center gap-6">
         <p className="text-center text-sm text-muted-foreground">
           © {new Date().getFullYear()} EditAI Express. All rights reserved.
         </p>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center gap-4">
            <div className="flex items-center space-x-2">
             <Switch id="gpu-acceleration" onCheckedChange={handleGpuToggle} />
             <Label htmlFor="gpu-acceleration">GPU Acceleration</Label>

@@ -1,4 +1,4 @@
-# Firebase Studio
+zi# Firebase Studio
 
 This is a NextJS starter in Firebase Studio.
 

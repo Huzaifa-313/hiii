@@ -25,6 +25,8 @@ import {
   LogOut,
   Loader2,
   AlertTriangle,
+  SlidersHorizontal,
+  PenSquare,
 } from 'lucide-react';
 
 // Firebase (v9 modular SDK)
@@ -54,6 +56,7 @@ import {
   type FirebaseStorage,
 } from 'firebase/storage';
 import { ToolsSidebar } from './tools-sidebar';
+import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -404,7 +407,7 @@ export default function FirebaseVideoEditor({
           <input
             value={projectTitle}
             onChange={(e) => setProjectTitle(e.target.value)}
-            className="bg-transparent outline-none text-sm border border-zinc-700 rounded-lg px-2 py-1 w-48"
+            className="bg-transparent outline-none text-sm border border-zinc-700 rounded-lg px-2 py-1 w-32 md:w-48"
             disabled={!user}
           />
           <Pill>ID: {projectId.slice(0, 8)}</Pill>
@@ -417,14 +420,14 @@ export default function FirebaseVideoEditor({
           ) : user ? (
             <>
               <Button icon={Save} onClick={saveProject} disabled={isSaving}>
-                {isSaving ? 'Saving...' : 'Save Project'}
+                {isSaving ? 'Saving...' : 'Save'}
               </Button>
-              <Button icon={Download} onClick={exportJSON}>
+              <Button icon={Download} onClick={exportJSON} className="hidden sm:inline-flex">
                 Export JSON
               </Button>
               <div className="flex items-center gap-2 text-xs border-l border-zinc-700 pl-2">
                 <User size={16} />
-                <span className="truncate max-w-28">
+                <span className="truncate max-w-28 hidden md:inline">
                   {user.displayName || user.email}
                 </span>
                 <Button icon={LogOut} onClick={logout} className="!p-2" />
@@ -432,15 +435,15 @@ export default function FirebaseVideoEditor({
             </>
           ) : (
             <Button icon={LogIn} onClick={login}>
-              Sign in with Google
+              Sign in
             </Button>
           )}
         </div>
       </header>
 
-      <main className="grid grid-cols-12 gap-3 p-3 flex-1 overflow-hidden">
-        {/* Left: Library & tools */}
-        <aside className="col-span-3 bg-zinc-800/50 border border-zinc-800 rounded-lg p-2 flex flex-col">
+      <main className="grid grid-cols-1 md:grid-cols-12 gap-3 p-3 flex-1 overflow-hidden">
+        {/* Left: Library & tools (Hidden on mobile) */}
+        <aside className="hidden md:col-span-3 md:flex bg-zinc-800/50 border border-zinc-800 rounded-lg p-2 flex-col">
           <ToolsSidebar 
             media={media}
             onUpload={handleUpload}
@@ -452,7 +455,7 @@ export default function FirebaseVideoEditor({
         </aside>
 
         {/* Center: Preview & timeline */}
-        <section className="col-span-6 flex flex-col gap-3">
+        <section className="col-span-12 md:col-span-6 flex flex-col gap-3">
           <div className="rounded-lg border border-zinc-800 overflow-hidden bg-black aspect-video flex items-center justify-center relative">
             {selectedClip ? (
                selectedClip.type === 'image' ? (
@@ -480,27 +483,58 @@ export default function FirebaseVideoEditor({
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            <Button icon={isPlaying ? Pause : Play} onClick={playPause} disabled={selectedClip?.type !== 'video'}>
-              {isPlaying ? 'Pause' : 'Play'}
-            </Button>
-            <Button
-              icon={Scissors}
-              onClick={() => alert('Trim by dragging clip handles.')}
-            >
-              Trim
-            </Button>
-            <Button
-              icon={Settings}
-              onClick={() => alert('Settings coming soon.')}
-            >
-              Settings
-            </Button>
+          <div className="flex items-center justify-between md:justify-start gap-2">
+             <div className="flex items-center gap-2">
+                <Button icon={isPlaying ? Pause : Play} onClick={playPause} disabled={selectedClip?.type !== 'video'}>
+                {isPlaying ? 'Pause' : 'Play'}
+                </Button>
+                <Button
+                icon={Scissors}
+                onClick={() => alert('Trim by dragging clip handles.')}
+                >
+                Trim
+                </Button>
+            </div>
+            {/* Mobile-only drawers */}
+             <div className="md:hidden flex items-center gap-2">
+                <Sheet>
+                    <SheetTrigger asChild>
+                        <Button icon={SlidersHorizontal}>Tools</Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="w-[85%] bg-zinc-900 border-zinc-800 text-zinc-100 p-0">
+                         <div className="p-2 h-full overflow-y-auto">
+                            <ToolsSidebar 
+                                media={media}
+                                onUpload={handleUpload}
+                                isUploading={isUploading}
+                                user={user}
+                                addClipFromMedia={addClipFromMedia}
+                                selectedClipType={selectedClipType}
+                            />
+                        </div>
+                    </SheetContent>
+                </Sheet>
+                 <Sheet>
+                    <SheetTrigger asChild>
+                        <Button icon={PenSquare}>Inspector</Button>
+                    </SheetTrigger>
+                    <SheetContent side="right" className="w-[85%] bg-zinc-900 border-zinc-800 text-zinc-100 p-0">
+                        <InspectorPanel 
+                            selectedClip={selectedClip}
+                            projectTitle={projectTitle}
+                            setProjectTitle={setProjectTitle}
+                            user={user}
+                            setClips={setClips}
+                            removeClip={removeClip}
+                        />
+                    </SheetContent>
+                </Sheet>
+            </div>
           </div>
 
           <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-2 flex-1 flex flex-col">
             <div className="text-[11px] mb-1 text-zinc-400 shrink-0">
-              Timeline (Drag from Library or reorder clips)
+              Timeline
             </div>
             <div
               ref={timelineContainerRef}
@@ -546,8 +580,25 @@ export default function FirebaseVideoEditor({
           </div>
         </section>
 
-        {/* Right: Inspector */}
-        <aside className="col-span-3 bg-zinc-800/50 border border-zinc-800 rounded-lg p-3 space-y-3 overflow-y-auto">
+        {/* Right: Inspector (Hidden on mobile) */}
+        <aside className="hidden md:col-span-3 md:flex bg-zinc-800/50 border border-zinc-800 rounded-lg p-3 space-y-3 overflow-y-auto">
+          <InspectorPanel 
+            selectedClip={selectedClip}
+            projectTitle={projectTitle}
+            setProjectTitle={setProjectTitle}
+            user={user}
+            setClips={setClips}
+            removeClip={removeClip}
+          />
+        </aside>
+      </main>
+    </div>
+  );
+}
+
+function InspectorPanel({ selectedClip, projectTitle, setProjectTitle, user, setClips, removeClip }: any) {
+    return (
+        <div className="text-xs space-y-3 p-3 h-full overflow-y-auto">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium">Inspector</div>
             {selectedClip ? (
@@ -557,7 +608,7 @@ export default function FirebaseVideoEditor({
             )}
           </div>
           {!selectedClip ? (
-            <div className="text-xs space-y-2">
+            <div className="space-y-2">
               <div>
                 <div className="text-zinc-400 mb-1">Project Title</div>
                 <input
@@ -569,14 +620,14 @@ export default function FirebaseVideoEditor({
               </div>
             </div>
           ) : (
-            <div className="text-xs space-y-3">
+            <div className="space-y-3">
               <div>
                 <div className="text-zinc-400 mb-1">Clip Name</div>
                 <input
                   value={selectedClip.name}
                   onChange={(e) =>
-                    setClips((prev) =>
-                      prev.map((c) =>
+                    setClips((prev: any) =>
+                      prev.map((c: any) =>
                         c.id === selectedClip.id
                           ? { ...c, name: e.target.value }
                           : c
@@ -601,15 +652,13 @@ export default function FirebaseVideoEditor({
                       onChange={(e) => {
                         const newStart = parseFloat(e.target.value);
                         if (newStart < selectedClip.trimEnd) {
-                          setClips((prev) =>
-                            prev.map((c) =>
+                          setClips((prev: any) =>
+                            prev.map((c: any) =>
                               c.id === selectedClip.id
                                 ? { ...c, trimStart: newStart }
                                 : c
                             )
                           );
-                          if (videoRef.current)
-                            videoRef.current.currentTime = newStart;
                         }
                       }}
                       className="w-full"
@@ -628,8 +677,8 @@ export default function FirebaseVideoEditor({
                       onChange={(e) => {
                         const newEnd = parseFloat(e.target.value);
                         if (newEnd > selectedClip.trimStart) {
-                          setClips((prev) =>
-                            prev.map((c) =>
+                          setClips((prev: any) =>
+                            prev.map((c: any) =>
                               c.id === selectedClip.id ? { ...c, trimEnd: newEnd } : c
                             )
                           );
@@ -651,17 +700,10 @@ export default function FirebaseVideoEditor({
               </div>
             </div>
           )}
-        </aside>
-      </main>
-
-      <footer className="px-4 py-2 text-[10px] text-zinc-500 border-t border-zinc-800 shrink-0">
-        Tips: Double-click a library item to add it to the timeline. Drag to
-        reorder clips. Save stores metadata to Firestore; files live in
-        Storage. Export JSON for rendering later.
-      </footer>
-    </div>
-  );
+        </div>
+    );
 }
+
 
 function ClipCard({ clip, onSelect, selected, onRemove, onDragSwap, onChange }: any) {
   return (
@@ -680,7 +722,7 @@ function ClipCard({ clip, onSelect, selected, onRemove, onDragSwap, onChange }: 
       }}
       onClick={onSelect}
       className={`min-w-[150px] w-48 flex-shrink-0 select-none rounded-lg border p-2 flex flex-col gap-2 bg-zinc-700/40 cursor-pointer ${
-        selected ? 'border-blue-400 ring-2 ring-blue-500/50' : 'border-zinc-600'
+        selected ? 'border-primary ring-2 ring-primary/50' : 'border-zinc-600'
       }`}
     >
       <div className="flex items-center gap-2">
