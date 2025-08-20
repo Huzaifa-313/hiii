@@ -70,6 +70,7 @@ import {
   Combine,
   Crosshair,
   ImageIcon,
+  Save,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -438,11 +439,23 @@ export function ToolsSidebar({
                   onValueChange={handleSliderChange('rotation')}
                 />
               </div>
+              <div className="space-y-4 border-t pt-4">
+                <Button variant="outline" className="w-full" onClick={() => handleEnhancementFeature('Advanced Color Grading')}>
+                  Advanced Color Grading (HSL)
+                </Button>
+                <Button variant="secondary" className="w-full" onClick={() => handleEnhancementFeature('Save as Preset')}>
+                  <Save className="mr-2 h-4 w-4" /> Save as Preset
+                </Button>
+              </div>
             </AccordionContent>
           </AccordionItem>
           {fileType === 'image' && (
             <AccordionItem value="ai-filters">
-              <AccordionTrigger>AI-Powered Filters</AccordionTrigger>
+              <AccordionTrigger>
+                <span className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" /> AI-Powered Filters
+                </span>
+              </AccordionTrigger>
               <AccordionContent className="pt-4">
                 {isLoadingAi ? (
                   <div className="space-y-2">
@@ -479,7 +492,11 @@ export function ToolsSidebar({
           {fileType === 'video' && (
              <>
               <AccordionItem value="ai-assistant">
-                <AccordionTrigger>AI Assistant</AccordionTrigger>
+                <AccordionTrigger>
+                    <span className="flex items-center gap-2">
+                        <Sparkles className="h-4 w-4 text-primary" /> AI Assistant
+                    </span>
+                </AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
                     <Textarea 
                       placeholder="e.g., 'Make this clip epic with slow-mo and explosions'"
@@ -823,7 +840,11 @@ export function ToolsSidebar({
             </>
           )}
            <AccordionItem value="enhancements">
-              <AccordionTrigger>AI Enhancer</AccordionTrigger>
+              <AccordionTrigger>
+                <span className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" /> AI Enhancer
+                </span>
+              </AccordionTrigger>
               <AccordionContent className="space-y-6 pt-4">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="denoise" className="flex items-center gap-2">
@@ -852,7 +873,11 @@ export function ToolsSidebar({
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="advanced-ai">
-                <AccordionTrigger>Advanced AI Tools (Pro)</AccordionTrigger>
+                <AccordionTrigger>
+                    <span className="flex items-center gap-2">
+                        <Sparkles className="h-4 w-4 text-primary" /> Advanced AI Tools (Pro)
+                    </span>
+                </AccordionTrigger>
                 <AccordionContent className="space-y-2 pt-4">
                   {fileType === 'image' && (
                     <>
