@@ -374,9 +374,9 @@ export function ToolsSidebar({
                    <>
                     <Button
                       className="w-full"
-                      onClick={() => handleEnhancementFeature('Stabilize & Auto-Color')}
+                      onClick={() => handleProFeatureClick('AI Magic Edit')}
                     >
-                      <Sparkles className="mr-2 h-4 w-4" /> Stabilize & Auto-Color
+                      <Sparkles className="mr-2 h-4 w-4" /> AI Magic Edit
                     </Button>
                      <Textarea 
                       placeholder="e.g., 'Make this clip epic with slow-mo and explosions'"
@@ -548,11 +548,11 @@ export function ToolsSidebar({
                   )}
                 </AccordionContent>
               </AccordionItem>
-              <AccordionItem value="speed-control">
+              <AccordionItem value="speed">
                 <AccordionTrigger>Speed</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
-                  <Button onClick={() => handleEnhancementFeature('AI Smart Speed')} className="w-full">
-                     <Sparkles className="mr-2 h-4 w-4" /> AI Smart Speed
+                  <Button onClick={() => handleProFeatureClick('AI Smart Speed (Auto-Ramp)')} className="w-full">
+                     <Sparkles className="mr-2 h-4 w-4" /> AI Smart Speed (Auto-Ramp)
                   </Button>
                   <div className="space-y-2">
                     <Label>Manual Speed</Label>
