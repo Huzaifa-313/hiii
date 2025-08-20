@@ -896,9 +896,6 @@ export function ToolsSidebar({
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Sky Replacement')}>
                         <Cloudy className="h-4 w-4" /> Sky Replacement
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Portrait Retouch')}>
-                        <Smile className="h-4 w-4" /> Portrait Retouch
-                      </Button>
                        <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Auto-Crop')}>
                         <Crop className="h-4 w-4" /> AI Auto-Crop
                       </Button>
