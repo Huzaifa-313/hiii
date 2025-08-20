@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { v4 as uuidv4 } from 'uuid';
 import {
   Film,
@@ -59,13 +60,14 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase once
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+const app =
+  getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 const auth = getAuth(app);
 const db = getFirestore(app);
 const storage = getStorage(app);
 
 // ---------- Utility components ----------
-const Button = ({ icon: Icon, children, className = '', ...rest }) => (
+const Button = ({ icon: Icon, children, className = '', ...rest }: any) => (
   <button
     className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm shadow-sm border border-zinc-700/50 bg-zinc-800 hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
     {...rest}
@@ -75,30 +77,33 @@ const Button = ({ icon: Icon, children, className = '', ...rest }) => (
   </button>
 );
 
-const Pill = ({ children }) => (
+const Pill = ({ children }: { children: React.ReactNode }) => (
   <span className="text-[10px] uppercase tracking-wide bg-zinc-700/60 px-2 py-0.5 rounded-full">
     {children}
   </span>
 );
 
 // ---------- Main Editor ----------
-export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
-  const [user, setUser] = useState(null);
+export default function FirebaseVideoEditor({
+  projectId: initialProjectId,
+}: {
+  projectId: string;
+}) {
+  const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('media');
   const [projectId, setProjectId] = useState(initialProjectId || uuidv4());
   const [projectTitle, setProjectTitle] = useState('Untitled Project');
-  const [media, setMedia] = useState([]); // media library from Storage
-  const [clips, setClips] = useState([]); // timeline clips
-  const [selectedClipId, setSelectedClipId] = useState(null);
+  const [media, setMedia] = useState<any[]>([]); // media library from Storage
+  const [clips, setClips] = useState<any[]>([]); // timeline clips
+  const [selectedClipId, setSelectedClipId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
-  const videoRef = useRef(null);
-  const timelineContainerRef = useRef(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const timelineContainerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [totalDuration, setTotalDuration] = useState(0);
 
   // ---------- Auth ----------
   useEffect(() => {
@@ -128,9 +133,10 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
   const logout = async () => signOut(auth);
 
   // ---------- Storage: Library ----------
-  const libraryPath = (pid, uid) => `users/${uid}/projects/${pid}/library`;
+  const libraryPath = (pid: string, uid: string) =>
+    `users/${uid}/projects/${pid}/library`;
 
-  async function refreshLibrary(pid, uid) {
+  async function refreshLibrary(pid: string, uid: string) {
     if (!uid) return;
     const base = storageRef(storage, libraryPath(pid, uid));
     try {
@@ -154,17 +160,17 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
     }
   }
 
-  async function getMimeType(fileName) {
-    const ext = fileName.split('.').pop().toLowerCase();
-    if (['mp4', 'webm', 'mov'].includes(ext)) return 'video';
-    if (['mp3', 'wav', 'ogg'].includes(ext)) return 'audio';
-    if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) return 'image';
+  async function getMimeType(fileName: string) {
+    const ext = fileName.split('.').pop()?.toLowerCase();
+    if (['mp4', 'webm', 'mov'].includes(ext || '')) return 'video';
+    if (['mp3', 'wav', 'ogg'].includes(ext || '')) return 'audio';
+    if (['jpg', 'jpeg', 'png', 'gif'].includes(ext || '')) return 'image';
     return null;
   }
 
   // ---------- Upload ----------
-  async function handleUpload(files) {
-    if (!user) {
+  async function handleUpload(files: FileList | null) {
+    if (!user || !files) {
       alert('Please sign in to upload files.');
       return;
     }
@@ -222,7 +228,7 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
     }
   }
 
-  async function loadProject(pid, uid) {
+  async function loadProject(pid: string, uid: string) {
     if (!uid) return;
     const docRef = doc(db, 'projects', `${uid}_${pid}`);
     const snap = await getDoc(docRef);
@@ -237,7 +243,7 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
   }
 
   // ---------- Timeline helpers ----------
-  function addClipFromMedia(item) {
+  function addClipFromMedia(item: any) {
     const newClip = {
       id: uuidv4(),
       mediaId: item.id,
@@ -252,12 +258,12 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
     setClips((prev) => [...prev, newClip]);
   }
 
-  function removeClip(id) {
+  function removeClip(id: string) {
     setClips((prev) => prev.filter((c) => c.id !== id));
     if (selectedClipId === id) setSelectedClipId(null);
   }
 
-  function moveClip(dragId, overId) {
+  function moveClip(dragId: string, overId: string) {
     if (dragId === overId) return;
     setClips((prev) => {
       const a = [...prev];
@@ -279,34 +285,36 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
   useEffect(() => {
     const v = videoRef.current;
     if (!v || !selectedClip) return;
-  
+
     const handleMetadata = () => {
       const duration = v.duration;
       if (isFinite(duration)) {
-        const start = selectedClip.trimStart;
-        const end = selectedClip.trimEnd;
-        v.currentTime = start;
-  
-        setClips(prev => prev.map(c => 
-          c.id === selectedClipId ? { ...c, duration: duration, end: Math.min(end, duration) } : c
-        ));
+        v.currentTime = selectedClip.trimStart;
+        setClips((prev) =>
+          prev.map((c) =>
+            c.id === selectedClipId
+              ? {
+                  ...c,
+                  duration: duration,
+                  trimEnd: Math.min(c.trimEnd, duration),
+                }
+              : c
+          )
+        );
       }
     };
-  
+
     v.addEventListener('loadedmetadata', handleMetadata);
     return () => v.removeEventListener('loadedmetadata', handleMetadata);
-  }, [selectedClip?.url, selectedClipId]);
-  
+  }, [selectedClip?.id, selectedClip?.url]);
 
   const playPause = () => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !selectedClip) return;
     if (v.paused) {
       v.play();
-      setIsPlaying(true);
     } else {
       v.pause();
-      setIsPlaying(false);
     }
   };
 
@@ -314,7 +322,13 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
     const v = videoRef.current;
     if (!v) return;
 
-    const timeUpdate = () => setCurrentTime(v.currentTime);
+    const timeUpdate = () => {
+        if(v.currentTime >= selectedClip.trimEnd) {
+            v.pause();
+            v.currentTime = selectedClip.trimStart;
+        }
+        setCurrentTime(v.currentTime)
+    };
     const onPause = () => setIsPlaying(false);
     const onPlay = () => setIsPlaying(true);
 
@@ -326,7 +340,8 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
       v.removeEventListener('pause', onPause);
       v.removeEventListener('play', onPlay);
     };
-  }, []);
+  }, [selectedClip?.trimEnd, selectedClip?.trimStart]);
+
 
   // ---------- Export JSON ----------
   function exportJSON() {
@@ -371,8 +386,10 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
                 Export JSON
               </Button>
               <div className="flex items-center gap-2 text-xs border-l border-zinc-700 pl-2">
-                <User size={16}/>
-                <span className="truncate max-w-28">{user.displayName || user.email}</span>
+                <User size={16} />
+                <span className="truncate max-w-28">
+                  {user.displayName || user.email}
+                </span>
                 <Button icon={LogOut} onClick={logout} className="!p-2" />
               </div>
             </>
@@ -438,7 +455,9 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
           <div className="mt-3 space-y-2 flex-1 overflow-y-auto pr-1">
             {media.length === 0 ? (
               <div className="text-xs text-zinc-400 p-2 text-center">
-                {user ? 'No media yet. Upload files to begin.' : 'Sign in to upload and view media.'}
+                {user
+                  ? 'No media yet. Upload files to begin.'
+                  : 'Sign in to upload and view media.'}
               </div>
             ) : (
               media.map((m) => (
@@ -475,7 +494,7 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
                 ref={videoRef}
                 className="w-full h-full object-contain"
                 src={selectedClip.url}
-                key={selectedClip.url}
+                key={selectedClip.id}
               />
             ) : (
               <div className="text-sm text-zinc-400">
@@ -483,17 +502,27 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
               </div>
             )}
             <div className="absolute bottom-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded">
-                {currentTime.toFixed(2)}s / {videoRef.current?.duration ? videoRef.current.duration.toFixed(2) : '0.00'}s
+              {currentTime.toFixed(2)}s /{' '}
+              {videoRef.current?.duration
+                ? videoRef.current.duration.toFixed(2)
+                : '0.00'}
+              s
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Button icon={isPlaying ? Pause : Play} onClick={playPause}>
               {isPlaying ? 'Pause' : 'Play'}
             </Button>
-            <Button icon={Scissors} onClick={() => alert('Trim by dragging clip handles.')}>
+            <Button
+              icon={Scissors}
+              onClick={() => alert('Trim by dragging clip handles.')}
+            >
               Trim
             </Button>
-            <Button icon={Settings} onClick={() => alert('Settings coming soon.')}>
+            <Button
+              icon={Settings}
+              onClick={() => alert('Settings coming soon.')}
+            >
               Settings
             </Button>
           </div>
@@ -509,10 +538,12 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
               onDrop={(e) => {
                 e.preventDefault();
                 try {
-                  const item = JSON.parse(e.dataTransfer.getData('application/json'));
+                  const item = JSON.parse(
+                    e.dataTransfer.getData('application/json')
+                  );
                   if (item.url) addClipFromMedia(item);
                 } catch (e) {
-                  console.error('Drop error', e)
+                  console.error('Drop error', e);
                 }
               }}
             >
@@ -535,9 +566,9 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
                   />
                 ))}
                 {clips.length === 0 && (
-                    <div className="w-full h-full flex items-center justify-center text-xs text-zinc-500">
-                        Drag media here to start building your timeline.
-                    </div>
+                  <div className="w-full h-full flex items-center justify-center text-xs text-zinc-500">
+                    Drag media here to start building your timeline.
+                  </div>
                 )}
               </div>
             </div>
@@ -548,7 +579,11 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
         <aside className="col-span-3 bg-zinc-800/50 border border-zinc-800 rounded-lg p-3 space-y-3 overflow-y-auto">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium">Inspector</div>
-            {selectedClip ? <Pill>Clip Inspector</Pill> : <Pill>Project Inspector</Pill>}
+            {selectedClip ? (
+              <Pill>Clip Inspector</Pill>
+            ) : (
+              <Pill>Project Inspector</Pill>
+            )}
           </div>
           {!selectedClip ? (
             <div className="text-xs space-y-2">
@@ -581,7 +616,9 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
                 />
               </div>
               <div>
-                <div className="text-zinc-400 mb-1">Trim Start ({selectedClip.trimStart.toFixed(2)}s)</div>
+                <div className="text-zinc-400 mb-1">
+                  Trim Start ({selectedClip.trimStart.toFixed(2)}s)
+                </div>
                 <input
                   type="range"
                   min={0}
@@ -591,15 +628,24 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
                   onChange={(e) => {
                     const newStart = parseFloat(e.target.value);
                     if (newStart < selectedClip.trimEnd) {
-                      setClips(prev => prev.map(c => c.id === selectedClip.id ? { ...c, trimStart: newStart } : c));
-                      if (videoRef.current) videoRef.current.currentTime = newStart;
+                      setClips((prev) =>
+                        prev.map((c) =>
+                          c.id === selectedClip.id
+                            ? { ...c, trimStart: newStart }
+                            : c
+                        )
+                      );
+                      if (videoRef.current)
+                        videoRef.current.currentTime = newStart;
                     }
                   }}
                   className="w-full"
                 />
               </div>
               <div>
-                <div className="text-zinc-400 mb-1">Trim End ({selectedClip.trimEnd.toFixed(2)}s)</div>
+                <div className="text-zinc-400 mb-1">
+                  Trim End ({selectedClip.trimEnd.toFixed(2)}s)
+                </div>
                 <input
                   type="range"
                   min={selectedClip.trimStart}
@@ -608,9 +654,13 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
                   value={selectedClip.trimEnd}
                   onChange={(e) => {
                     const newEnd = parseFloat(e.target.value);
-                     if (newEnd > selectedClip.trimStart) {
-                       setClips(prev => prev.map(c => c.id === selectedClip.id ? { ...c, trimEnd: newEnd } : c));
-                     }
+                    if (newEnd > selectedClip.trimStart) {
+                      setClips((prev) =>
+                        prev.map((c) =>
+                          c.id === selectedClip.id ? { ...c, trimEnd: newEnd } : c
+                        )
+                      );
+                    }
                   }}
                   className="w-full"
                 />
@@ -638,12 +688,15 @@ export default function FirebaseVideoEditor({ projectId: initialProjectId }) {
   );
 }
 
-function ClipCard({ clip, onSelect, selected, onRemove, onDragSwap, onChange }) {
+function ClipCard({ clip, onSelect, selected, onRemove, onDragSwap, onChange }: any) {
   return (
     <div
       draggable
       onDragStart={(e) => e.dataTransfer.setData('text/plain', clip.id)}
-      onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+      }}
       onDrop={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -672,7 +725,7 @@ function ClipCard({ clip, onSelect, selected, onRemove, onDragSwap, onChange }) 
       </div>
       <div className="h-16 rounded bg-zinc-900 border border-zinc-600 flex items-center justify-center text-[10px] text-zinc-400 overflow-hidden">
         {clip.type === 'image' ? (
-          <img src={clip.url} className="w-full h-full object-cover" />
+          <img alt={clip.name} src={clip.url} className="w-full h-full object-cover" />
         ) : (
           <Film size={24} />
         )}
