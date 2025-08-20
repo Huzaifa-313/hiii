@@ -874,14 +874,8 @@ export function ToolsSidebar({
                        <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Face Swap')}>
                         <Replace className="h-4 w-4" /> Face Swap
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Panorama Fix')}>
-                        <GalleryHorizontalEnd className="h-4 w-4" /> AI Panorama Fix
-                      </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Colorize B&W')}>
                         <PaintBucket className="h-4 w-4" /> AI Colorize B&amp;W
-                      </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Masking Brush')}>
-                        <Brush className="h-4 w-4" /> AI Masking Brush
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI HDR Merge')}>
                         <Combine className="h-4 w-4" /> AI HDR Merge
