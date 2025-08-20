@@ -24,16 +24,18 @@ import {
   LogIn,
   LogOut,
   Loader2,
+  AlertTriangle,
 } from 'lucide-react';
 
 // Firebase (v9 modular SDK)
-import { initializeApp, getApps } from 'firebase/app';
+import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
   onAuthStateChanged,
   signOut,
+  type Auth,
 } from 'firebase/auth';
 import {
   getFirestore,
@@ -41,6 +43,7 @@ import {
   setDoc,
   getDoc,
   serverTimestamp,
+  type Firestore,
 } from 'firebase/firestore';
 import {
   getStorage,
@@ -48,6 +51,7 @@ import {
   uploadBytesResumable,
   getDownloadURL,
   listAll,
+  type FirebaseStorage,
 } from 'firebase/storage';
 
 const firebaseConfig = {
@@ -59,12 +63,19 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase once
-const app =
-  getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-const auth = getAuth(app);
-const db = getFirestore(app);
-const storage = getStorage(app);
+let app: FirebaseApp | null = null;
+let auth: Auth | null = null;
+let db: Firestore | null = null;
+let storage: FirebaseStorage | null = null;
+
+const firebaseInitialized = !!firebaseConfig.apiKey;
+
+if (firebaseInitialized) {
+  app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+  auth = getAuth(app);
+  db = getFirestore(app);
+  storage = getStorage(app);
+}
 
 // ---------- Utility components ----------
 const Button = ({ icon: Icon, children, className = '', ...rest }: any) => (
@@ -82,6 +93,20 @@ const Pill = ({ children }: { children: React.ReactNode }) => (
     {children}
   </span>
 );
+
+function FirebaseNotConfigured() {
+    return (
+        <div className="w-full h-full flex flex-col items-center justify-center text-center bg-zinc-900 text-zinc-100 p-4">
+            <AlertTriangle className="w-16 h-16 text-yellow-500 mb-4" />
+            <h2 className="text-2xl font-bold mb-2">Firebase Not Configured</h2>
+            <p className="max-w-md text-zinc-400">
+                Your Firebase environment variables are missing. Please add your Firebase project configuration to a 
+                <code className="bg-zinc-800 text-yellow-400 p-1 rounded mx-1 font-mono text-sm">.env</code> 
+                file to continue.
+            </p>
+        </div>
+    )
+}
 
 // ---------- Main Editor ----------
 export default function FirebaseVideoEditor({
@@ -107,6 +132,10 @@ export default function FirebaseVideoEditor({
 
   // ---------- Auth ----------
   useEffect(() => {
+    if (!auth) {
+        setLoading(false);
+        return;
+    }
     const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u);
       setLoading(false);
@@ -124,26 +153,27 @@ export default function FirebaseVideoEditor({
 
   const login = async () => {
     try {
+        if (!auth) return;
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
     } catch (error) {
       console.error('Login failed:', error);
     }
   };
-  const logout = async () => signOut(auth);
+  const logout = async () => auth && signOut(auth);
 
   // ---------- Storage: Library ----------
   const libraryPath = (pid: string, uid: string) =>
     `users/${uid}/projects/${pid}/library`;
 
   async function refreshLibrary(pid: string, uid: string) {
-    if (!uid) return;
+    if (!uid || !storage) return;
     const base = storageRef(storage, libraryPath(pid, uid));
     try {
       const res = await listAll(base);
       const files = await Promise.all(
         res.items.map(async (item) => {
-          const url = await getDownloadURL(item);
+          const url = await await getDownloadURL(item);
           const type = (await getMimeType(item.name)) || 'video';
           return {
             name: item.name,
@@ -170,7 +200,7 @@ export default function FirebaseVideoEditor({
 
   // ---------- Upload ----------
   async function handleUpload(files: FileList | null) {
-    if (!user || !files) {
+    if (!user || !files || !storage) {
       alert('Please sign in to upload files.');
       return;
     }
@@ -178,7 +208,7 @@ export default function FirebaseVideoEditor({
     const uploadPromises = Array.from(files).map((file) => {
       const id = `${Date.now()}_${file.name}`;
       const ref = storageRef(
-        storage,
+        storage!,
         `${libraryPath(projectId, user.uid)}/${id}`
       );
       const task = uploadBytesResumable(ref, file);
@@ -205,7 +235,7 @@ export default function FirebaseVideoEditor({
 
   // ---------- Project Save/Load ----------
   async function saveProject() {
-    if (!user) {
+    if (!user || !db) {
       alert('Please sign in to save your project.');
       return;
     }
@@ -229,7 +259,7 @@ export default function FirebaseVideoEditor({
   }
 
   async function loadProject(pid: string, uid: string) {
-    if (!uid) return;
+    if (!uid || !db) return;
     const docRef = doc(db, 'projects', `${uid}_${pid}`);
     const snap = await getDoc(docRef);
     if (snap.exists()) {
@@ -320,7 +350,7 @@ export default function FirebaseVideoEditor({
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !selectedClip) return;
 
     const timeUpdate = () => {
         if(v.currentTime >= selectedClip.trimEnd) {
@@ -340,7 +370,7 @@ export default function FirebaseVideoEditor({
       v.removeEventListener('pause', onPause);
       v.removeEventListener('play', onPlay);
     };
-  }, [selectedClip?.trimEnd, selectedClip?.trimStart]);
+  }, [selectedClip]);
 
 
   // ---------- Export JSON ----------
@@ -355,6 +385,10 @@ export default function FirebaseVideoEditor({
     a.download = `${projectTitle.replace(/\s+/g, '_')}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  if (!firebaseInitialized) {
+      return <FirebaseNotConfigured />;
   }
 
   // ---------- UI ----------
@@ -733,3 +767,5 @@ function ClipCard({ clip, onSelect, selected, onRemove, onDragSwap, onChange }: 
     </div>
   );
 }
+
+    
