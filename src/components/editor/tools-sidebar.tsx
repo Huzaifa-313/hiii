@@ -62,7 +62,7 @@ import {
   Eraser,
   Cloudy,
   Smile,
-  AspectRatio,
+  Crop,
   Replace,
   GalleryHorizontalEnd,
   PaintBucket,
@@ -375,7 +375,7 @@ export function ToolsSidebar({
                   max={200}
                   step={1}
                   value={[edits.brightness]}
-                  onValueChange={handleSliderChange('brightness')}
+                  onValuechange={handleSliderChange('brightness')}
                 />
               </div>
               <div className="space-y-3">
@@ -663,7 +663,7 @@ export function ToolsSidebar({
                 </AccordionContent>
               </AccordionItem>
                <AccordionItem value="voice-cloner">
-                <AccordionTrigger>AI Voice Cloner</AccordionTrigger>
+                <AccordionTrigger>AI Voice Cloner (Pro)</AccordionTrigger>
                 <AccordionContent className="space-y-2 pt-4">
                   <p className="text-sm text-muted-foreground">
                     Create a realistic AI voice from an audio sample.
@@ -671,14 +671,14 @@ export function ToolsSidebar({
                   <Button
                     variant="outline"
                     className="w-full"
-                    onClick={() => handleEnhancementFeature('Clone from Clip')}
+                    onClick={() => handleProFeatureClick('Clone Voice from Clip')}
                   >
                     <Clapperboard className="mr-2 h-4 w-4" /> Clone Voice from Clip
                   </Button>
                    <Button
                     variant="outline"
                     className="w-full"
-                    onClick={() => handleEnhancementFeature('Upload to Clone')}
+                    onClick={() => handleProFeatureClick('Upload to Clone')}
                   >
                     <Upload className="mr-2 h-4 w-4" /> Upload Audio to Clone
                   </Button>
@@ -839,31 +839,6 @@ export function ToolsSidebar({
                     <Sparkles className="mr-2 h-4 w-4" /> 1-Click AI Enhance
                   </Button>
                 )}
-                <div>
-                  <Label className="mb-2 block">Resolution Upscale (Pro)</Label>
-                  <RadioGroup defaultValue="none" onValueChange={(value) => {
-                    if (value !== 'none') {
-                      handleProFeatureClick(`${value.toUpperCase()} Upscaling`);
-                    }
-                  }}>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="none" id="res-none" />
-                      <Label htmlFor="res-none">None</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="2k" id="res-2k" />
-                      <Label htmlFor="res-2k">2K</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="4k" id="res-4k" />
-                      <Label htmlFor="res-4k">4K</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="8k" id="res-8k" />
-                      <Label htmlFor="res-8k">8K</Label>
-                    </div>
-                  </RadioGroup>
-                </div>
                 <div className="flex items-center justify-between">
                   <Label htmlFor="denoise" className="flex items-center gap-2">
                     <Film className="h-4 w-4" /> Denoise
@@ -891,75 +866,100 @@ export function ToolsSidebar({
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="advanced-ai">
-                <AccordionTrigger>Advanced AI Tools</AccordionTrigger>
+                <AccordionTrigger>Advanced AI Tools (Pro)</AccordionTrigger>
                 <AccordionContent className="space-y-2 pt-4">
                   {fileType === 'image' && (
                     <>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Eraser')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Object Eraser')}>
                         <Eraser className="h-4 w-4" /> Object Eraser
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Sky Replacement')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Sky Replacement')}>
                         <Cloudy className="h-4 w-4" /> Sky Replacement
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Portrait Retouch')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Portrait Retouch')}>
                         <Smile className="h-4 w-4" /> Portrait Retouch
                       </Button>
-                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Auto-Crop')}>
-                        <AspectRatio className="h-4 w-4" /> AI Auto-Crop
+                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Auto-Crop')}>
+                        <Crop className="h-4 w-4" /> AI Auto-Crop
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Style Transfer')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Style Transfer')}>
                         <Palette className="h-4 w-4" /> AI Style Transfer
                       </Button>
-                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Face Swap')}>
+                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Face Swap')}>
                         <Replace className="h-4 w-4" /> Face Swap
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Panorama Fix')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Panorama Fix')}>
                         <GalleryHorizontalEnd className="h-4 w-4" /> AI Panorama Fix
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Colorize B&W')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Colorize B&W')}>
                         <PaintBucket className="h-4 w-4" /> AI Colorize B&amp;W
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Masking Brush')}>
-                        <Brush className="h-4 w-4" /> AI Masking Brush (Pro)
+                        <Brush className="h-4 w-4" /> AI Masking Brush
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI HDR Merge')}>
-                        <Combine className="h-4 w-4" /> AI HDR Merge (Pro)
+                        <Combine className="h-4 w-4" /> AI HDR Merge
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Focus Stacking')}>
-                        <Crosshair className="h-4 w-4" /> AI Focus Stacking (Pro)
+                        <Crosshair className="h-4 w-4" /> AI Focus Stacking
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Generative Fill')}>
-                        <ImageIcon className="h-4 w-4" /> AI Generative Fill (Pro)
+                        <ImageIcon className="h-4 w-4" /> AI Generative Fill
                       </Button>
+                       <div>
+                        <Label className="mb-2 block">Resolution Upscale</Label>
+                        <RadioGroup defaultValue="none" onValueChange={(value) => {
+                          if (value !== 'none') {
+                            handleProFeatureClick(`${value.toUpperCase()} Upscaling`);
+                          }
+                        }}>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="none" id="res-none" />
+                            <Label htmlFor="res-none">None</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="2k" id="res-2k" />
+                            <Label htmlFor="res-2k">2K</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="4k" id="res-4k" />
+                            <Label htmlFor="res-4k">4K</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="8k" id="res-8k" />
+                            <Label htmlFor="res-8k">8K</Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
                     </>
                   )}
                   {fileType === 'video' && (
                     <>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Style Transfer')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Style Transfer')}>
                         <Palette className="h-4 w-4" /> AI Style Transfer
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AR Filters')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AR Filters')}>
                         <Sparkle className="h-4 w-4" /> AR Filters
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Object Tracking')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Object Tracking')}>
                         <ScanFace className="h-4 w-4" /> Object Tracking
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Green Screen')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Green Screen')}>
                         <PersonStanding className="h-4 w-4" /> Green Screen
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('AI Portrait Mode (Bokeh)')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Portrait Mode (Bokeh)')}>
                         <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Batch Processing')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Batch Processing')}>
                         <Layers className="h-4 w-4" /> Batch Processing
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Silence Remover')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Silence Remover')}>
                         <Wind className="h-4 w-4" /> Silence Remover
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Trend Analyzer')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Trend Analyzer')}>
                         <TrendingUp className="h-4 w-4" /> Trend Analyzer
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleEnhancementFeature('Smart Audio Sync')}>
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Smart Audio Sync')}>
                         <Magnet className="h-4 w-4" /> Smart Audio Sync
                       </Button>
                     </>
