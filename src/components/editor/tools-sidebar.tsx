@@ -51,7 +51,7 @@ import {
   Play,
   Baseline,
   Volume2,
-  Waveform,
+  Waves,
   Mic,
   Clapperboard,
   Type,
@@ -692,7 +692,7 @@ export function ToolsSidebar({
                       variant="outline"
                       onClick={() => handleEnhancementFeature('Audio Visualizer')}
                     >
-                      <Waveform className="mr-2 h-4 w-4" /> Add Beat-Synced Waveform
+                      <Waves className="mr-2 h-4 w-4" /> Add Beat-Synced Waveform
                     </Button>
                 </AccordionContent>
               </AccordionItem>
