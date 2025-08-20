@@ -839,8 +839,8 @@ export function ToolsSidebar({
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Object Tracking')}>
                         <ScanFace className="h-4 w-4" /> Object Tracking
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Green Screen')}>
-                        <PersonStanding className="h-4 w-4" /> Green Screen
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Green Screen / Remove BG')}>
+                        <PersonStanding className="h-4 w-4" /> Green Screen / Remove BG
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Portrait Mode (Bokeh)')}>
                         <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
