@@ -278,7 +278,7 @@ export function ToolsSidebar({
           description: 'Captions have been generated for your video.',
         });
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating captions:', error);
       toast({
         title: 'AI Error',
@@ -396,7 +396,7 @@ export function ToolsSidebar({
                   max={200}
                   step={1}
                   value={[edits.brightness]}
-                  onValuechange={handleSliderChange('brightness')}
+                  onValueChange={handleSliderChange('brightness')}
                 />
               </div>
               <div className="space-y-3">
