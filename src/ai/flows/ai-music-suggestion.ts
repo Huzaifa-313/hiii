@@ -11,7 +11,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const MusicSuggestionInputSchema = z.object({
+const MusicSuggestionInputSchema = z.object({
   contentDataUri: z
     .string()
     .describe(
@@ -20,7 +20,7 @@ export const MusicSuggestionInputSchema = z.object({
 });
 export type MusicSuggestionInput = z.infer<typeof MusicSuggestionInputSchema>;
 
-export const MusicSuggestionOutputSchema = z.object({
+const MusicSuggestionOutputSchema = z.object({
   mood: z.string().describe('The overall mood of the video (e.g., Happy, Dramatic, Calm).'),
   genre: z.string().describe('A suitable music genre for the video (e.g., Cinematic, Ambient, Upbeat Pop).'),
   suggestion: z.string().describe('A short sentence explaining why this music fits the video.')
