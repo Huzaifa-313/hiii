@@ -63,6 +63,7 @@ import {
   ImageIcon,
   Save,
   SlidersHorizontal,
+  Video,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -156,6 +157,7 @@ export function ToolsSidebar({
   const [generatedCaptions, setGeneratedCaptions] = useState<string | null>(null);
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [proModalFeatureName, setProModalFeatureName] = useState('');
+  const [stabilizationMode, setStabilizationMode] = useState('off');
 
   const { toast } = useToast();
   
@@ -495,6 +497,57 @@ export function ToolsSidebar({
           </AccordionItem>
           {fileType === 'video' && (
              <>
+              <AccordionItem value="stabilization">
+                <AccordionTrigger>
+                  <span className="flex items-center gap-2">
+                    <Video className="h-4 w-4" /> Stabilization
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <RadioGroup value={stabilizationMode} onValueChange={setStabilizationMode}>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="off" id="stab-off" />
+                      <Label htmlFor="stab-off">Off</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="auto" id="stab-auto" />
+                      <Label htmlFor="stab-auto" className="flex items-center gap-2">
+                        <Sparkles className="h-4 w-4 text-primary" /> Auto
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="advanced" id="stab-advanced" />
+                      <Label htmlFor="stab-advanced">Advanced</Label>
+                    </div>
+                  </RadioGroup>
+                  {stabilizationMode === 'advanced' && (
+                    <div className="space-y-6 pt-4 border-t">
+                      <div className="space-y-3">
+                        <Label htmlFor="smoothness">Smoothness</Label>
+                        <Slider
+                          id="smoothness"
+                          min={0}
+                          max={100}
+                          step={1}
+                          defaultValue={[50]}
+                          onValueChange={() => handleEnhancementFeature('Smoothness')}
+                        />
+                      </div>
+                      <div className="space-y-3">
+                        <Label htmlFor="crop">Crop Ratio</Label>
+                        <Slider
+                          id="crop"
+                          min={0}
+                          max={50}
+                          step={1}
+                          defaultValue={[10]}
+                          onValueChange={() => handleEnhancementFeature('Crop Ratio')}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </AccordionContent>
+              </AccordionItem>
               <AccordionItem value="speed-control">
                 <AccordionTrigger>Speed</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
@@ -756,5 +809,3 @@ export function ToolsSidebar({
     </>
   );
 }
-
-    
