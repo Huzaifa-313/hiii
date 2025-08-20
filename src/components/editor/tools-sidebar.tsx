@@ -595,6 +595,11 @@ export function ToolsSidebar({
                   </div>
                 </div>
               )}
+               {fileType === 'image' && (
+                 <Button onClick={() => handleProFeatureClick('AI Auto-Crop')} className="w-full">
+                    <Sparkles className="mr-2 h-4 w-4" /> AI Auto-Crop
+                  </Button>
+               )}
               <div className="space-y-3">
                 <Label htmlFor="rotation" className="flex items-center gap-2">
                   <RotateCw className="h-4 w-4" /> Rotation
