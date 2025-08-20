@@ -11,7 +11,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const GenerateCaptionsInputSchema = z.object({
+const GenerateCaptionsInputSchema = z.object({
   contentDataUri: z
     .string()
     .describe(
@@ -20,7 +20,7 @@ export const GenerateCaptionsInputSchema = z.object({
 });
 export type GenerateCaptionsInput = z.infer<typeof GenerateCaptionsInputSchema>;
 
-export const GenerateCaptionsOutputSchema = z.object({
+const GenerateCaptionsOutputSchema = z.object({
   captions: z.string().describe('The generated captions as a block of text.'),
 });
 export type GenerateCaptionsOutput = z.infer<typeof GenerateCaptionsOutputSchema>;
