@@ -23,9 +23,6 @@ import {
   PlayCircle,
   PauseCircle,
   XCircle,
-  Paintbrush,
-  Film,
-  Sparkle,
   AudioLines,
   Captions,
   Palette,
@@ -33,7 +30,6 @@ import {
   PersonStanding,
   TrendingUp,
   Layers,
-  SparklesIcon,
   Wind,
   Upload,
   Camera,
@@ -45,17 +41,14 @@ import {
   Hash,
   History,
   Undo2,
-  Gauge,
   FastForward,
   Rewind,
   Play,
-  Baseline,
   Volume2,
   Waves,
   Mic,
   Clapperboard,
   Type,
-  Shuffle,
   Magnet,
   CameraOff,
   Bot,
@@ -64,13 +57,12 @@ import {
   Smile,
   Crop,
   Replace,
-  GalleryHorizontalEnd,
   PaintBucket,
-  Brush,
   Combine,
   Crosshair,
   ImageIcon,
   Save,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -312,7 +304,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['quick-fixes', 'adjustments', 'ai-filters', 'enhancements', 'advanced-ai'] : ['quick-fixes', 'templates', 'adjustments', 'ai-assistant', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai', 'history'];
+  const defaultOpen = fileType === 'image' ? ['magic-tools', 'adjustments', 'advanced-ai'] : ['magic-tools', 'adjustments', 'audio', 'advanced-ai', 'history'];
 
   return (
     <>
@@ -330,24 +322,73 @@ export function ToolsSidebar({
       </CardHeader>
       <CardContent className="flex-1 overflow-y-auto">
         <Accordion type="multiple" defaultValue={defaultOpen} className="w-full">
-           <AccordionItem value="quick-fixes">
-              <AccordionTrigger>Quick Fixes</AccordionTrigger>
-              <AccordionContent className="space-y-2 pt-4">
+           <AccordionItem value="magic-tools">
+              <AccordionTrigger>
+                <span className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-primary" /> Magic Tools
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-4">
                  {fileType === 'image' && (
-                  <Button
-                    className="w-full"
-                    onClick={() => handleEnhancementFeature('1-Click AI Enhance')}
-                  >
-                    <Sparkles className="mr-2 h-4 w-4" /> 1-Click AI Enhance
-                  </Button>
+                  <>
+                    <Button
+                      className="w-full"
+                      onClick={() => handleEnhancementFeature('1-Click AI Enhance')}
+                    >
+                      <Sparkles className="mr-2 h-4 w-4" /> 1-Click AI Enhance
+                    </Button>
+                    <div className="grid grid-cols-2 gap-2">
+                      {aiSuggestions.length > 0 ? (
+                        aiSuggestions.map(filter => (
+                          <Button
+                            key={filter}
+                            variant={
+                              activeFilter === filter ? 'default' : 'secondary'
+                            }
+                            onClick={() => handleFilterClick(filter)}
+                            className="flex items-center justify-start gap-2"
+                          >
+                            <Sparkles className="h-4 w-4" />
+                            {filter}
+                          </Button>
+                        ))
+                      ) : (
+                         isLoadingAi ? (
+                          <div className="space-y-2 col-span-2">
+                            <Skeleton className="h-8 w-full" />
+                            <Skeleton className="h-8 w-full" />
+                            <Skeleton className="h-8 w-full" />
+                          </div>
+                         ) : (
+                          <p className="text-sm text-muted-foreground col-span-2">
+                            No filter suggestions available.
+                          </p>
+                         )
+                      )}
+                    </div>
+                  </>
                 )}
                  {fileType === 'video' && (
-                  <Button
-                    className="w-full"
-                    onClick={() => handleEnhancementFeature('Stabilize & Auto-Color')}
-                  >
-                    <Sparkles className="mr-2 h-4 w-4" /> Stabilize & Auto-Color
-                  </Button>
+                   <>
+                    <Button
+                      className="w-full"
+                      onClick={() => handleEnhancementFeature('Stabilize & Auto-Color')}
+                    >
+                      <Sparkles className="mr-2 h-4 w-4" /> Stabilize & Auto-Color
+                    </Button>
+                     <Textarea 
+                      placeholder="e.g., 'Make this clip epic with slow-mo and explosions'"
+                      value={aiPrompt}
+                      onChange={(e) => setAiPrompt(e.target.value)}
+                      />
+                    <Button 
+                      onClick={() => onAiVideoEdit(aiPrompt)} 
+                      disabled={isLoadingAi || !aiPrompt}
+                      className="w-full">
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      {isLoadingAi ? 'Applying Edits...' : 'Generate Edits'}
+                      </Button>
+                   </>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -382,8 +423,11 @@ export function ToolsSidebar({
             </AccordionItem>
           )}
           <AccordionItem value="adjustments">
-            <AccordionTrigger>Basic Adjustments</AccordionTrigger>
+            <AccordionTrigger>Adjustments</AccordionTrigger>
             <AccordionContent className="space-y-6 pt-4">
+              <Button onClick={() => handleEnhancementFeature('Auto-Adjust')} className="w-full">
+                <Sparkles className="mr-2 h-4 w-4" /> Auto-Adjust
+              </Button>
               <div className="space-y-3">
                 <Label
                   htmlFor="brightness"
@@ -441,7 +485,7 @@ export function ToolsSidebar({
               </div>
               <div className="space-y-4 border-t pt-4">
                 <Button variant="outline" className="w-full" onClick={() => handleEnhancementFeature('Advanced Color Grading')}>
-                  Advanced Color Grading (HSL)
+                  <SlidersHorizontal className="mr-2 h-4 w-4" /> Advanced Color Grading (HSL)
                 </Button>
                 <Button variant="secondary" className="w-full" onClick={() => handleEnhancementFeature('Save as Preset')}>
                   <Save className="mr-2 h-4 w-4" /> Save as Preset
@@ -449,74 +493,16 @@ export function ToolsSidebar({
               </div>
             </AccordionContent>
           </AccordionItem>
-          {fileType === 'image' && (
-            <AccordionItem value="ai-filters">
-              <AccordionTrigger>
-                <span className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary" /> AI-Powered Filters
-                </span>
-              </AccordionTrigger>
-              <AccordionContent className="pt-4">
-                {isLoadingAi ? (
-                  <div className="space-y-2">
-                    <Skeleton className="h-8 w-full" />
-                    <Skeleton className="h-8 w-full" />
-                    <Skeleton className="h-8 w-full" />
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    {aiSuggestions.length > 0 ? (
-                      aiSuggestions.map(filter => (
-                        <Button
-                          key={filter}
-                          variant={
-                            activeFilter === filter ? 'default' : 'secondary'
-                          }
-                          onClick={() => handleFilterClick(filter)}
-                          className="flex items-center justify-start gap-2"
-                        >
-                          <Sparkles className="h-4 w-4" />
-                          {filter}
-                        </Button>
-                      ))
-                    ) : (
-                      <p className="text-sm text-muted-foreground col-span-2">
-                        No suggestions available for this image.
-                      </p>
-                    )}
-                  </div>
-                )}
-              </AccordionContent>
-            </AccordionItem>
-          )}
           {fileType === 'video' && (
              <>
-              <AccordionItem value="ai-assistant">
-                <AccordionTrigger>
-                    <span className="flex items-center gap-2">
-                        <Sparkles className="h-4 w-4 text-primary" /> AI Assistant
-                    </span>
-                </AccordionTrigger>
-                <AccordionContent className="space-y-4 pt-4">
-                    <Textarea 
-                      placeholder="e.g., 'Make this clip epic with slow-mo and explosions'"
-                      value={aiPrompt}
-                      onChange={(e) => setAiPrompt(e.target.value)}
-                      />
-                    <Button 
-                      onClick={() => onAiVideoEdit(aiPrompt)} 
-                      disabled={isLoadingAi || !aiPrompt}
-                      className="w-full">
-                      <Sparkles className="mr-2 h-4 w-4" />
-                      {isLoadingAi ? 'Applying Edits...' : 'Generate Edits'}
-                      </Button>
-                </AccordionContent>
-              </AccordionItem>
               <AccordionItem value="speed-control">
-                <AccordionTrigger>Speed Control</AccordionTrigger>
+                <AccordionTrigger>Speed</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
+                  <Button onClick={() => handleEnhancementFeature('AI Smart Speed')} className="w-full">
+                     <Sparkles className="mr-2 h-4 w-4" /> AI Smart Speed
+                  </Button>
                   <div className="space-y-2">
-                    <Label>Presets</Label>
+                    <Label>Manual Speed</Label>
                     <div className="grid grid-cols-3 gap-2">
                       <Button variant="outline" onClick={() => handleEnhancementFeature('Slow-Mo')}>
                         <Rewind className="mr-2" /> 0.5x
@@ -528,35 +514,26 @@ export function ToolsSidebar({
                         <FastForward className="mr-2" /> 2x
                       </Button>
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Custom Curve</Label>
-                    <button
+                     <button
                       className="w-full h-24 rounded-md border border-dashed flex items-center justify-center text-muted-foreground hover:border-primary transition-colors"
                       onClick={() => handleEnhancementFeature('Custom Speed Curve')}
                     >
-                      <Baseline className="mr-2"/> Click to edit curve
+                      <SlidersHorizontal className="mr-2"/> Edit Speed Curve
                     </button>
                   </div>
                 </AccordionContent>
               </AccordionItem>
-               <AccordionItem value="soundtrack">
-                <AccordionTrigger>Smart Soundtrack</AccordionTrigger>
+               <AccordionItem value="audio">
+                <AccordionTrigger>Audio</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
-                  <div className="grid grid-cols-2 gap-2">
                   <Button onClick={handleAiMusicSuggest} disabled={isLoadingAi} className="w-full">
                     <Sparkles className="mr-2 h-4 w-4" />
-                    {isLoadingAi ? 'Analyzing...' : 'AI Suggest'}
+                    {isLoadingAi ? 'Analyzing...' : 'AI Suggest Music'}
                   </Button>
-                   <Button onClick={() => handleEnhancementFeature('Music Detection')} disabled={isLoadingAi} className="w-full" variant="outline">
-                    <Search className="mr-2 h-4 w-4" />
-                    Detect Music
-                  </Button>
-                  </div>
                    <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
-                      placeholder="Search music by mood, genre, #tags..."
+                      placeholder="Search music..."
                       value={musicSearch}
                       onChange={(e) => setMusicSearch(e.target.value)}
                       className="pl-10"
@@ -586,136 +563,41 @@ export function ToolsSidebar({
                     ))}
                     </div>
                   </ScrollArea>
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="voiceover">
-                <AccordionTrigger>AI Voiceover</AccordionTrigger>
-                <AccordionContent className="space-y-4 pt-4">
-                  <Textarea
-                    placeholder="Type the text for your voiceover here..."
-                    value={voiceoverText}
-                    onChange={(e) => setVoiceoverText(e.target.value)}
-                  />
-                  <div className="space-y-2">
-                     <Label>AI Voice</Label>
-                     <Select defaultValue="algenib" onValueChange={() => handleEnhancementFeature('AI Voice Selection')}>
-                       <SelectTrigger>
-                         <SelectValue placeholder="Select a voice" />
-                       </SelectTrigger>
-                       <SelectContent>
-                          <SelectItem value="algenib">Algenib (Male, Confident)</SelectItem>
-                          <SelectItem value="achernar">Achernar (Female, Calm)</SelectItem>
-                          <SelectItem value="sirius">Sirius (Male, Energetic)</SelectItem>
-                          <SelectItem value="procyon">Procyon (Female, Warm)</SelectItem>
-                          <SelectItem value="canopus">Canopus (Male, Deep)</SelectItem>
-                          <SelectItem value="vega">Vega (Female, Bright)</SelectItem>
-                          <SelectItem value="rigel">Rigel (Male, Authoritative)</SelectItem>
-                          <SelectItem value="altair">Altair (Female, Conversational)</SelectItem>
-                       </SelectContent>
-                     </Select>
-                  </div>
-                   <div className="space-y-3">
-                    <div className="grid grid-cols-2 gap-4">
-                       <div className="space-y-2">
-                          <Label htmlFor="tts-speed">Speed</Label>
-                          <Slider id="tts-speed" defaultValue={[1]} max={2} step={0.1} onValueChange={() => handleEnhancementFeature('TTS Speed')} />
-                       </div>
-                       <div className="space-y-2">
-                          <Label htmlFor="tts-pitch">Pitch</Label>
-                          <Slider id="tts-pitch" defaultValue={[1]} max={2} step={0.1} onValueChange={() => handleEnhancementFeature('TTS Pitch')} />
-                       </div>
-                    </div>
-                  </div>
-                  <Button
+                   <Button
                     onClick={handleGenerateVoiceover}
                     disabled={isLoadingAi || !voiceoverText}
                     className="w-full"
                   >
-                    <AudioLines className="mr-2 h-4 w-4" />
-                    {isLoadingAi ? 'Generating...' : 'Generate Voiceover'}
+                    <Sparkles className="mr-2 h-4 w-4" /> AI Generate Voiceover
                   </Button>
+                   <Textarea
+                    placeholder="Type text for AI voiceover..."
+                    value={voiceoverText}
+                    onChange={(e) => setVoiceoverText(e.target.value)}
+                  />
                   {generatedVoiceover && (
                     <div className="flex items-center justify-between p-2 rounded-md bg-secondary">
                       <audio src={generatedVoiceover} controls className="w-full h-10" />
                        <Button variant="outline" size="sm" onClick={() => onVoiceoverGenerated(generatedVoiceover)}>Add</Button>
                     </div>
                   )}
-                   <div className="space-y-3 pt-4 border-t">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="auto-ducking" className="flex items-center gap-2">
-                        <Volume2 className="h-4 w-4" /> Auto-ducking
-                      </Label>
-                      <Switch id="auto-ducking" onCheckedChange={() => handleEnhancementFeature('Auto-ducking')} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="ducking-threshold">Threshold</Label>
-                      <Slider
-                        id="ducking-threshold"
-                        defaultValue={[50]}
-                        onValueChange={() => handleEnhancementFeature('Auto-ducking threshold')}
-                      />
-                    </div>
-                  </div>
-                   <div className="space-y-3 pt-4 border-t">
-                    <Label>AI Voice Cleaner</Label>
-                     <div className="flex items-center justify-between">
-                      <Label htmlFor="remove-noise" className="font-normal flex items-center gap-2">
-                        <Wind className="h-4 w-4" /> Remove Background Noise
-                      </Label>
-                      <Switch id="remove-noise" onCheckedChange={() => handleEnhancementFeature('Remove Background Noise')} />
-                    </div>
-                     <div className="flex items-center justify-between">
-                      <Label htmlFor="voice-enhancer" className="font-normal flex items-center gap-2">
-                        <Sparkles className="h-4 w-4" /> Voice Enhancer
-                      </Label>
-                      <Switch id="voice-enhancer" onCheckedChange={() => handleEnhancementFeature('Voice Enhancer')} />
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-               <AccordionItem value="voice-cloner">
-                <AccordionTrigger>AI Voice Cloner (Pro)</AccordionTrigger>
-                <AccordionContent className="space-y-2 pt-4">
-                  <p className="text-sm text-muted-foreground">
-                    Create a realistic AI voice from an audio sample.
-                  </p>
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => handleProFeatureClick('Clone Voice from Clip')}
-                  >
-                    <Clapperboard className="mr-2 h-4 w-4" /> Clone Voice from Clip
+                  <Button variant="outline" className="w-full" onClick={() => handleProFeatureClick('AI Voice Cloner')}>
+                    <Mic className="mr-2 h-4 w-4" /> AI Voice Cloner (Pro)
                   </Button>
-                   <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => handleProFeatureClick('Upload to Clone')}
-                  >
-                    <Upload className="mr-2 h-4 w-4" /> Upload Audio to Clone
+                  <Button variant="outline" className="w-full" onClick={() => handleEnhancementFeature('Audio Visualizer')}>
+                    <Waves className="mr-2 h-4 w-4" /> Audio Visualizer
                   </Button>
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="audio-visualizer">
-                <AccordionTrigger>Audio Visualizer</AccordionTrigger>
-                <AccordionContent className="pt-4">
-                    <Button 
-                      className="w-full" 
-                      variant="outline"
-                      onClick={() => handleEnhancementFeature('Audio Visualizer')}
-                    >
-                      <Waves className="mr-2 h-4 w-4" /> Add Beat-Synced Waveform
-                    </Button>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="captions">
-                <AccordionTrigger>Auto-Captions</AccordionTrigger>
+                <AccordionTrigger>Captions</AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-4">
                    <Button
                     onClick={handleGenerateCaptions}
                     disabled={isLoadingAi}
                     className="w-full"
                   >
-                    <Captions className="mr-2 h-4 w-4" />
+                    <Sparkles className="mr-2 h-4 w-4" />
                     {isLoadingAi ? 'Generating...' : 'Generate Captions with AI'}
                   </Button>
                   {generatedCaptions && (
@@ -730,148 +612,15 @@ export function ToolsSidebar({
                           className="w-full"
                           onClick={() => handleEnhancementFeature('Caption Styling')}
                         >
-                          <Type className="mr-2 h-4 w-4" />
-                          Edit Caption Style & Animations
+                          <SlidersHorizontal className="mr-2 h-4 w-4" />
+                          Adjust Caption Style
                        </Button>
                     </>
                   )}
                 </AccordionContent>
               </AccordionItem>
-              <AccordionItem value="b-roll">
-                <AccordionTrigger>AI-Generated B-Roll</AccordionTrigger>
-                <AccordionContent className="space-y-4 pt-4">
-                  <Button
-                    onClick={() => handleEnhancementFeature('Generate B-Roll')}
-                    className="w-full"
-                  >
-                    <Bot className="mr-2 h-4 w-4" />
-                    Generate B-Roll Suggestions
-                  </Button>
-                </AccordionContent>
-              </AccordionItem>
-               <AccordionItem value="auto-hashtags">
-                <AccordionTrigger>AI Auto-Hashtags</AccordionTrigger>
-                <AccordionContent className="space-y-4 pt-4">
-                  <Button
-                    onClick={() => handleEnhancementFeature('Auto-Hashtags')}
-                    className="w-full"
-                  >
-                    <Hash className="mr-2 h-4 w-4" />
-                    Generate Hashtags
-                  </Button>
-                </AccordionContent>
-              </AccordionItem>
-               <AccordionItem value="ai-script-generator">
-                <AccordionTrigger>AI Script Generator</AccordionTrigger>
-                <AccordionContent className="space-y-4 pt-4">
-                    <Textarea 
-                      placeholder="e.g., 'a 30-second video script for a new tech gadget'"
-                    />
-                    <Button 
-                      onClick={() => handleEnhancementFeature('AI Script Generation')}
-                      className="w-full">
-                      <SparklesIcon className="mr-2 h-4 w-4" />
-                      Generate Script
-                      </Button>
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="color-grading">
-                <AccordionTrigger>Color Grading (LUTs)</AccordionTrigger>
-                <AccordionContent className="space-y-4 pt-4">
-                  <div className="space-y-2">
-                    <Button
-                      className="w-full"
-                      onClick={() => handleEnhancementFeature('AI Color Match')}
-                    >
-                      <Palette className="mr-2 h-4 w-4" /> 1-Click AI Color Match
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full"
-                      onClick={() => handleEnhancementFeature('LUT Import')}
-                    >
-                      <Upload className="mr-2 h-4 w-4" /> Import LUT File
-                    </Button>
-                    <p className="text-xs text-muted-foreground text-center">
-                      Import .cube files to apply professional color grades.
-                    </p>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="meme-generator">
-                <AccordionTrigger>Meme Generator</AccordionTrigger>
-                <AccordionContent className="space-y-4 pt-4">
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => handleEnhancementFeature('Meme Generator')}
-                  >
-                    <Laugh className="mr-2 h-4 w-4" /> Browse Meme Templates
-                  </Button>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="content-repurposing">
-                <AccordionTrigger>Content Repurposing</AccordionTrigger>
-                <AccordionContent className="space-y-4 pt-4">
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => handleEnhancementFeature('Video to Blog Post')}
-                  >
-                    <BookOpen className="mr-2 h-4 w-4" /> Create Blog Post from Video
-                  </Button>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="reaction-creator">
-                <AccordionTrigger>Reaction Video Maker</AccordionTrigger>
-                <AccordionContent className="space-y-4 pt-4">
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => handleEnhancementFeature('Reaction Creator')}
-                  >
-                    <Camera className="mr-2 h-4 w-4" /> Record Reaction
-                  </Button>
-                </AccordionContent>
-              </AccordionItem>
             </>
           )}
-           <AccordionItem value="enhancements">
-              <AccordionTrigger>
-                <span className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary" /> AI Enhancer
-                </span>
-              </AccordionTrigger>
-              <AccordionContent className="space-y-6 pt-4">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="denoise" className="flex items-center gap-2">
-                    <Film className="h-4 w-4" /> Denoise
-                  </Label>
-                  <Switch id="denoise" onCheckedChange={() => handleEnhancementFeature('Denoise')} />
-                </div>
-                 <div className="flex items-center justify-between">
-                  <Label htmlFor="low-light" className="flex items-center gap-2">
-                    <Moon className="h-4 w-4" /> Low Light Optimizer
-                  </Label>
-                  <Switch id="low-light" onCheckedChange={() => handleEnhancementFeature('Low Light Optimizer')} />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="stabilize" className="flex items-center gap-2">
-                    <CameraOff className="h-4 w-4" /> Stabilize Footage
-                  </Label>
-                  <Switch id="stabilize" onCheckedChange={() => handleEnhancementFeature('Stabilize Footage')} />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="color-correction" className="flex items-center gap-2">
-                    <Paintbrush className="h-4 w-4" /> Auto Color Correction
-                  </Label>
-                  <Switch id="color-correction" onCheckedChange={() => handleEnhancementFeature('Auto Color Correction')} />
-                </div>
-              </AccordionContent>
-            </AccordionItem>
             <AccordionItem value="advanced-ai">
                 <AccordionTrigger>
                     <span className="flex items-center gap-2">
@@ -943,9 +692,6 @@ export function ToolsSidebar({
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Style Transfer')}>
                         <Palette className="h-4 w-4" /> AI Style Transfer
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AR Filters')}>
-                        <Sparkle className="h-4 w-4" /> AR Filters
-                      </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Object Tracking')}>
                         <ScanFace className="h-4 w-4" /> Object Tracking
                       </Button>
@@ -955,17 +701,11 @@ export function ToolsSidebar({
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI Portrait Mode (Bokeh)')}>
                         <Aperture className="h-4 w-4" /> AI Portrait Mode (Bokeh)
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Batch Processing')}>
-                        <Layers className="h-4 w-4" /> Batch Processing
-                      </Button>
                       <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Silence Remover')}>
                         <Wind className="h-4 w-4" /> Silence Remover
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Trend Analyzer')}>
-                        <TrendingUp className="h-4 w-4" /> Trend Analyzer
-                      </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('Smart Audio Sync')}>
-                        <Magnet className="h-4 w-4" /> Smart Audio Sync
+                      <Button variant="outline" className="w-full justify-start gap-2" onClick={() => handleProFeatureClick('AI B-Roll Generator')}>
+                        <Bot className="h-4 w-4" /> AI B-Roll Generator
                       </Button>
                     </>
                   )}
@@ -1016,3 +756,5 @@ export function ToolsSidebar({
     </>
   );
 }
+
+    
