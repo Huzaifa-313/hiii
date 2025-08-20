@@ -12,7 +12,7 @@ import type { Edits } from './tools-sidebar';
 import type { MusicTrack } from '@/services/music-library';
 import {
   suggestVideoEdits,
-  type VideoEdits,
+  type VideoEditOutput,
 } from '@/ai/flows/ai-video-edit-suggestions';
 import {
   DropdownMenu,
@@ -25,6 +25,7 @@ import {
 import { Timeline } from './timeline';
 import { cn } from '@/lib/utils';
 import { FloatingToolbar } from './floating-toolbar';
+import { ProModal } from './pro-modal';
 
 export function EditorWorkspace() {
   const { toast } = useToast();
@@ -43,6 +44,8 @@ export function EditorWorkspace() {
   const [musicTrack, setMusicTrack] = useState<MusicTrack | null>(null);
   const [voiceoverTrack, setVoiceoverTrack] = useState<string | null>(null);
   const [showSplitView, setShowSplitView] = useState(false);
+  const [isProModalOpen, setIsProModalOpen] = useState(false);
+  const [proModalFeatureName, setProModalFeatureName] = useState('');
 
 
   const imageRef = useRef<HTMLImageElement>(null);
@@ -50,6 +53,11 @@ export function EditorWorkspace() {
   const musicAudioRef = useRef<HTMLAudioElement>(null);
   const voiceoverAudioRef = useRef<HTMLAudioElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const handleProFeatureClick = (featureName: string) => {
+    setProModalFeatureName(featureName);
+    setIsProModalOpen(true);
+  };
 
   const resetState = () => {
     setFile(null);
@@ -366,149 +374,159 @@ export function EditorWorkspace() {
   }
 
   return (
-    <div className="grid lg:grid-cols-3 gap-8 h-full">
-      <div className="lg:col-span-2 flex flex-col h-full">
-        <div className="bg-card p-4 rounded-lg flex flex-col items-center justify-center relative flex-1 min-h-[300px] lg:min-h-0">
-          <div className="absolute top-4 right-4 z-10 flex gap-2">
-             <Button
+    <>
+      <ProModal 
+          isOpen={isProModalOpen}
+          onClose={() => setIsProModalOpen(false)}
+          featureName={proModalFeatureName}
+      />
+      <div className="grid lg:grid-cols-3 gap-8 h-full">
+        <div className="lg:col-span-2 flex flex-col h-full">
+          <div className="bg-card p-4 rounded-lg flex flex-col items-center justify-center relative flex-1 min-h-[300px] lg:min-h-0">
+            <div className="absolute top-4 right-4 z-10 flex gap-2">
+              <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => handleFeatureClick('One-Handed Mode')}
+                  className="md:hidden"
+              >
+                  <Hand className="h-4 w-4" />
+              </Button>
+              <Button
+                  variant={showSplitView ? "secondary" : "outline"}
+                  size="icon"
+                  onClick={() => setShowSplitView(!showSplitView)}
+              >
+                  <SplitSquareHorizontal className="h-4 w-4" />
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon">
+                    <View className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel>Workspace</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => handleFeatureClick('Save Layout')}>
+                    Save Layout
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => handleFeatureClick('Default View')}>
+                    Default View
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleFeatureClick('Minimalist View')}>
+                    Minimalist View
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel>Clip Actions</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => handleFeatureClick('AI Enhance Clip')}>
+                    <Wand2 className="mr-2 h-4 w-4" /> AI Enhance Clip
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleFeatureClick('Detach Audio')}>
+                    <Unlink className="mr-2 h-4 w-4" /> Detach Audio
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleFeatureClick('Add to Template Library')}>
+                    <PlusSquare className="mr-2 h-4 w-4" /> Add to Template Library
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <Button
                 variant="outline"
-                size="icon"
-                onClick={() => handleFeatureClick('One-Handed Mode')}
-                className="md:hidden"
-            >
-                <Hand className="h-4 w-4" />
-            </Button>
-            <Button
-                variant={showSplitView ? "secondary" : "outline"}
-                size="icon"
-                onClick={() => setShowSplitView(!showSplitView)}
-            >
-                <SplitSquareHorizontal className="h-4 w-4" />
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <View className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel>Workspace</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => handleFeatureClick('Save Layout')}>
-                  Save Layout
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => handleFeatureClick('Default View')}>
-                  Default View
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleFeatureClick('Minimalist View')}>
-                  Minimalist View
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel>Clip Actions</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => handleFeatureClick('AI Enhance Clip')}>
-                  <Wand2 className="mr-2 h-4 w-4" /> AI Enhance Clip
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleFeatureClick('Detach Audio')}>
-                  <Unlink className="mr-2 h-4 w-4" /> Detach Audio
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleFeatureClick('Add to Template Library')}>
-                  <PlusSquare className="mr-2 h-4 w-4" /> Add to Template Library
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                onClick={() =>
+                  toast({
+                    title: 'Coming Soon!',
+                    description: 'Collaborative editing is in development.',
+                  })
+                }
+              >
+                <Share2 className="mr-2 h-4 w-4" /> Share
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button>
+                    <Download className="mr-2 h-4 w-4" />
+                    Export
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel>Social Media</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => handleExport('TikTok/Reels (9:16)')}>
+                    TikTok/Reels (9:16)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('Instagram Post (1:1)')}>
 
-            <Button
-              variant="outline"
-              onClick={() =>
-                toast({
-                  title: 'Coming Soon!',
-                  description: 'Collaborative editing is in development.',
-                })
-              }
-            >
-              <Share2 className="mr-2 h-4 w-4" /> Share
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button>
-                  <Download className="mr-2 h-4 w-4" />
-                  Export
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel>Social Media</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => handleExport('TikTok/Reels (9:16)')}>
-                  TikTok/Reels (9:16)
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleExport('Instagram Post (1:1)')}>
-
-                  Instagram Post (1:1)
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>Format</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => handleExport('Original Format')}>
-                  Original Format
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => toast({ title: 'Custom format is coming soon!' })}>
-                  Custom Format
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <div className={cn("flex-grow flex items-center justify-center w-full h-full overflow-hidden", showSplitView && "grid grid-cols-2 gap-2")}>
-            {showSplitView && (
-                <div className="w-full h-full flex flex-col items-center justify-center relative">
-                    {renderMedia(true)}
-                    <div className="absolute bottom-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded">Original</div>
-                </div>
-            )}
-            <div className="w-full h-full flex flex-col items-center justify-center relative">
-                {renderMedia()}
-                {showSplitView && <div className="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded">Edited</div>}
+                    Instagram Post (1:1)
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>Format</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => handleExport('Original Format')}>
+                    Original Format
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleProFeatureClick('AI Upscale to 8K')}>
+                    <Wand2 className="mr-2 h-4 w-4" /> AI Upscale to 8K
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => toast({ title: 'Custom format is coming soon!' })}>
+                    Custom Format
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
+            <div className={cn("flex-grow flex items-center justify-center w-full h-full overflow-hidden", showSplitView && "grid grid-cols-2 gap-2")}>
+              {showSplitView && (
+                  <div className="w-full h-full flex flex-col items-center justify-center relative">
+                      {renderMedia(true)}
+                      <div className="absolute bottom-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded">Original</div>
+                  </div>
+              )}
+              <div className="w-full h-full flex flex-col items-center justify-center relative">
+                  {renderMedia()}
+                  {showSplitView && <div className="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded">Edited</div>}
+              </div>
+            </div>
+            <FloatingToolbar />
+            <canvas ref={canvasRef} className="hidden" />
           </div>
-          <FloatingToolbar />
-          <canvas ref={canvasRef} className="hidden" />
+          <Timeline />
         </div>
-        <Timeline />
+        <div className="lg:col-span-1">
+          <ToolsSidebar
+            file={file}
+            edits={edits}
+            setEdits={setEdits}
+            aiSuggestions={aiSuggestions}
+            isLoadingAi={isLoadingAi}
+            setIsLoadingAi={setIsLoadingAi}
+            activeFilter={activeFilter}
+            setActiveFilter={setActiveFilter}
+            fileType={fileType}
+            onAiVideoEdit={handleAiVideoEdit}
+            onMusicSelect={handleMusicSelect}
+            activeMusicTrack={musicTrack}
+            onVoiceoverGenerated={handleVoiceoverGenerated}
+            onNewFile={() => {
+              const fileInput = document.createElement('input');
+              fileInput.type = 'file';
+              fileInput.accept = 'image/*,video/*';
+              fileInput.onchange = e => {
+                const target = e.target as HTMLInputElement;
+                if (target.files && target.files.length > 0) {
+                  handleFileChange(target.files[0]);
+                }
+              };
+              fileInput.click();
+            }}
+          />
+        </div>
       </div>
-      <div className="lg:col-span-1">
-        <ToolsSidebar
-          file={file}
-          edits={edits}
-          setEdits={setEdits}
-          aiSuggestions={aiSuggestions}
-          isLoadingAi={isLoadingAi}
-          setIsLoadingAi={setIsLoadingAi}
-          activeFilter={activeFilter}
-          setActiveFilter={setActiveFilter}
-          fileType={fileType}
-          onAiVideoEdit={handleAiVideoEdit}
-          onMusicSelect={handleMusicSelect}
-          activeMusicTrack={musicTrack}
-          onVoiceoverGenerated={handleVoiceoverGenerated}
-          onNewFile={() => {
-            const fileInput = document.createElement('input');
-            fileInput.type = 'file';
-            fileInput.accept = 'image/*,video/*';
-            fileInput.onchange = e => {
-              const target = e.target as HTMLInputElement;
-              if (target.files && target.files.length > 0) {
-                handleFileChange(target.files[0]);
-              }
-            };
-            fileInput.click();
-          }}
-        />
-      </div>
-    </div>
+    </>
   );
 }

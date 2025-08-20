@@ -311,7 +311,7 @@ export function ToolsSidebar({
     setActiveFilter(prev => (prev === filter ? null : filter));
   };
   
-  const defaultOpen = fileType === 'image' ? ['adjustments', 'ai-filters', 'enhancements', 'advanced-ai'] : ['templates', 'adjustments', 'ai-assistant', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai', 'history'];
+  const defaultOpen = fileType === 'image' ? ['quick-fixes', 'adjustments', 'ai-filters', 'enhancements', 'advanced-ai'] : ['quick-fixes', 'templates', 'adjustments', 'ai-assistant', 'soundtrack', 'voiceover', 'captions', 'enhancements', 'advanced-ai', 'history'];
 
   return (
     <>
@@ -329,6 +329,27 @@ export function ToolsSidebar({
       </CardHeader>
       <CardContent className="flex-1 overflow-y-auto">
         <Accordion type="multiple" defaultValue={defaultOpen} className="w-full">
+           <AccordionItem value="quick-fixes">
+              <AccordionTrigger>Quick Fixes</AccordionTrigger>
+              <AccordionContent className="space-y-2 pt-4">
+                 {fileType === 'image' && (
+                  <Button
+                    className="w-full"
+                    onClick={() => handleEnhancementFeature('1-Click AI Enhance')}
+                  >
+                    <Sparkles className="mr-2 h-4 w-4" /> 1-Click AI Enhance
+                  </Button>
+                )}
+                 {fileType === 'video' && (
+                  <Button
+                    className="w-full"
+                    onClick={() => handleEnhancementFeature('Stabilize & Auto-Color')}
+                  >
+                    <Sparkles className="mr-2 h-4 w-4" /> Stabilize & Auto-Color
+                  </Button>
+                )}
+              </AccordionContent>
+            </AccordionItem>
           {fileType === 'video' && (
             <AccordionItem value="templates">
               <AccordionTrigger>Templates</AccordionTrigger>
@@ -831,14 +852,6 @@ export function ToolsSidebar({
            <AccordionItem value="enhancements">
               <AccordionTrigger>AI Enhancer</AccordionTrigger>
               <AccordionContent className="space-y-6 pt-4">
-                {fileType === 'image' && (
-                  <Button
-                    className="w-full"
-                    onClick={() => handleEnhancementFeature('1-Click AI Enhance')}
-                  >
-                    <Sparkles className="mr-2 h-4 w-4" /> 1-Click AI Enhance
-                  </Button>
-                )}
                 <div className="flex items-center justify-between">
                   <Label htmlFor="denoise" className="flex items-center gap-2">
                     <Film className="h-4 w-4" /> Denoise
