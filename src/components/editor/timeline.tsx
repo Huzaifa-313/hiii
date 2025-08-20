@@ -16,9 +16,10 @@ import {
   Type,
   Wand2,
   Plus,
-  Minus,
   ZoomIn,
   ZoomOut,
+  Scissors,
+  ChevronsLeftRight,
 } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Slider } from '../ui/slider';
@@ -101,6 +102,14 @@ export function Timeline() {
            <Button variant="ghost" size="sm" onClick={() => handleFeatureClick('Add Track')}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Track
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => handleFeatureClick('Split Clip')}>
+                <Scissors className="h-4 w-4 mr-2" />
+                Split
+            </Button>
+             <Button variant="ghost" size="sm" onClick={() => handleFeatureClick('Trim Clip')}>
+                <ChevronsLeftRight className="h-4 w-4 mr-2" />
+                Trim
             </Button>
             <div className="flex items-center space-x-2">
                 <Switch 
