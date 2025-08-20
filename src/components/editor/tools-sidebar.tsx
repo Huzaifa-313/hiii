@@ -67,6 +67,7 @@ import {
   Eye,
   Thermometer,
   Scissors,
+  Wand2,
 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
@@ -720,6 +721,25 @@ export function ToolsSidebar({
                         </div>
                     </ScrollArea>
                   </div>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="effects">
+                <AccordionTrigger>
+                  <span className="flex items-center gap-2">
+                    <Wand2 className="h-4 w-4" /> Effects
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                      placeholder="Describe an effect..."
+                      className="pl-10"
+                    />
+                   </div>
+                  <Button onClick={() => handleProFeatureClick('Generative Effects')} className="w-full">
+                    <Sparkles className="mr-2 h-4 w-4" /> Generate Effect with AI
+                  </Button>
                 </AccordionContent>
               </AccordionItem>
                <AccordionItem value="audio">
