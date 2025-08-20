@@ -1,9 +1,11 @@
-import { EditorWorkspace } from '@/components/editor/editor-workspace';
+'use client';
+
+import FirebaseVideoEditor from '@/components/editor/firebase-video-editor';
 
 export default function EditorPage() {
   return (
-    <div className="container mx-auto px-4 py-8 h-full">
-      <EditorWorkspace />
+    <div className="h-full w-full">
+      <FirebaseVideoEditor projectId="default-project" />
     </div>
   );
 }
