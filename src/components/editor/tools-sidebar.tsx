@@ -141,6 +141,12 @@ const mockHistory = [
     { id: 5, action: 'Add Title Text', type: 'text', hint: 'title text' },
 ];
 
+const transitionLibrary = [
+    'Cross Dissolve', 'Fade to Black', 'Whip Pan',
+    'Slide Left', 'Slide Right', 'Zoom In', 'Glitch',
+    'Pixelate', 'Swirl'
+];
+
 export function ToolsSidebar({
   file,
   edits,
@@ -681,6 +687,38 @@ export function ToolsSidebar({
                     >
                       <SlidersHorizontal className="mr-2"/> Edit Speed Curve
                     </button>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+               <AccordionItem value="transitions">
+                <AccordionTrigger>
+                  <span className="flex items-center gap-2">
+                    <Layers className="h-4 w-4" /> Transitions
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="space-y-4 pt-4">
+                  <Button onClick={() => handleProFeatureClick('AI Suggest Transitions')} className="w-full">
+                    <Sparkles className="mr-2 h-4 w-4" /> AI Suggest Transitions
+                  </Button>
+                  <div>
+                    <Label className="text-sm font-medium">💡 AI Picks</Label>
+                    <div className="grid grid-cols-3 gap-2 mt-2">
+                        <Button size="sm" variant="outline" onClick={() => handleEnhancementFeature('Whip Pan')}>Whip Pan</Button>
+                        <Button size="sm" variant="outline" onClick={() => handleEnhancementFeature('Dip to Black')}>Dip to Black</Button>
+                        <Button size="sm" variant="outline" onClick={() => handleEnhancementFeature('Cross Dissolve')}>Cross Dissolve</Button>
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium">Transition Library</Label>
+                    <ScrollArea className="h-40 mt-2">
+                        <div className="grid grid-cols-2 gap-2">
+                            {transitionLibrary.map((t) => (
+                                <Button key={t} variant="secondary" onClick={() => handleEnhancementFeature(t)}>
+                                    {t}
+                                </Button>
+                            ))}
+                        </div>
+                    </ScrollArea>
                   </div>
                 </AccordionContent>
               </AccordionItem>
